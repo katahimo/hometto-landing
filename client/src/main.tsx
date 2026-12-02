@@ -9,8 +9,13 @@ import { getLoginUrl } from "./const";
 import "./index.css";
 import { registerServiceWorker } from "./registerSW";
 import "./i18n";
+import { IS_DEMO_MODE } from "./demo/config";
+import { demoLink } from "./demo/demoLink";
 
-const queryClient = new QueryClient();
+// デモモードの応答はブラウザ内で決まるため、再試行しない（未ログイン時にすぐログイン画面へ移る）
+const queryClient = new QueryClient(
+  IS_DEMO_MODE ? { defaultOptions: { queries: { retry: false } } } : undefined
+);
 
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
@@ -37,11 +42,15 @@ queryClient.getMutationCache().subscribe(event => {
     redirectToLoginIfUnauthorized(error);
     console.error("[API Mutation Error]", error);
   }
+  // デモモードでは更新後に全クエリを再取得する（データはブラウザ内なので負荷は小さい）
+  if (IS_DEMO_MODE && event.type === "updated" && event.action.type === "success") {
+    void queryClient.invalidateQueries();
+  }
 });
 
 const trpcClient = trpc.createClient({
   links: [
-    httpBatchLink({
+    IS_DEMO_MODE ? demoLink : httpBatchLink({
       url: "/api/trpc",
       transformer: superjson,
       fetch(input, init) {

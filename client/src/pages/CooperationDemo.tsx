@@ -7,6 +7,7 @@ import { ArrowLeft, Check, Link as LinkIcon, Loader2, Shield, Users } from "luci
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
+import { IS_DEMO_MODE } from "@/demo/config";
 
 const AVATAR_COLORS = ["bg-blue-400", "bg-pink-400", "bg-green-400", "bg-yellow-400", "bg-purple-400", "bg-red-400"];
 
@@ -105,6 +106,11 @@ export default function CooperationDemo() {
           <p className="text-xl text-slate-500">
             メンバー全員が「承認（しょうにん）」すると、ブロックチェーンに記録されるよ。
           </p>
+          {IS_DEMO_MODE && (
+            <p className="text-sm text-slate-500">
+              デモ版では、あなたが承認すると、ほかのメンバーの承認を自動で模擬します。
+            </p>
+          )}
         </div>
 
         {!selectedCoopId ? (
