@@ -1,3 +1,4 @@
+import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
@@ -12,7 +13,8 @@ export const appRouter = router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie('session', { ...cookieOptions, maxAge: -1 });
+      // ログイン時（_core/oauth.ts）と同じ名前の Cookie を消す
+      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return {
         success: true,
       } as const;
@@ -355,4 +357,3 @@ export const appRouter = router({
   }),
 });
 export type AppRouter = typeof appRouter;
-const COOKIE_NAME = 'session';

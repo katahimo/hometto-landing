@@ -12,8 +12,9 @@
     "test": "vitest run",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "db:seed": "tsx server/seed.ts",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist/public"
+    "dev:demo": "cross-env VITE_DEMO_MODE=true vite",
+    "build:demo": "cross-env VITE_DEMO_MODE=true vite build && node scripts/spa-fallback.mjs dist/public",
+    "preview:demo": "vite preview --port 4173"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.693.0",

@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ExternalLink, Copy, CheckCircle2, Clock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { IS_DEMO_MODE, SYMBOL_TESTNET_EXPLORER_URL } from "@/demo/config";
 
 export default function BlockchainExplorer() {
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
@@ -24,6 +25,11 @@ export default function BlockchainExplorer() {
   };
 
   const openSymbolExplorer = (hash: string) => {
+    if (IS_DEMO_MODE) {
+      // デモの模擬ハッシュはテストネットに存在しないため、エクスプローラを開かない
+      toast.info("デモ版の模擬ハッシュのため、エクスプローラには登録されていません");
+      return;
+    }
     // Symbol testnet explorer URL
     const explorerUrl = `https://testnet.symbol.fyi/transaction/${hash}`;
     window.open(explorerUrl, "_blank");
@@ -43,6 +49,21 @@ export default function BlockchainExplorer() {
           <p className="text-slate-600">
             ほめトークンと協力NFTがSymbolテストネットに記録された履歴を確認できます
           </p>
+          {IS_DEMO_MODE && (
+            <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              デモ版では、テストネットへ送信せず、模擬のトランザクションハッシュを表示します。
+              Symbolテストネットの実際の記録は
+              <a
+                href={SYMBOL_TESTNET_EXPLORER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mx-1 underline"
+              >
+                テストネットのエクスプローラ
+              </a>
+              で確認できます。
+            </p>
+          )}
         </div>
 
         {/* Stats */}

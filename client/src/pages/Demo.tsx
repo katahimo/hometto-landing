@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { getLoginUrl } from "@/const";
 import { showPraiseNotification } from "@/lib/notifications";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -88,7 +89,7 @@ export default function Demo() {
         <Card className="p-8 text-center">
           <h2 className="text-2xl font-bold mb-4">ログインが必要です</h2>
           <p className="text-muted-foreground mb-6">ほめトークンを送るにはログインしてください</p>
-          <Button onClick={() => window.location.href = "/api/auth/login"}>
+          <Button onClick={() => window.location.href = getLoginUrl()}>
             ログイン
           </Button>
         </Card>

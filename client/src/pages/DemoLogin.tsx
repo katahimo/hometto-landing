@@ -6,6 +6,7 @@ import { useLocation } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
 import { LogIn, Users } from "lucide-react";
+import { DEMO_USER_KEY } from "@/demo/config";
 
 interface DemoUser {
   openId: string;
@@ -58,19 +59,27 @@ const DEMO_USERS: DemoUser[] = [
     avatarColor: "red",
     description: "クラスの担任の先生。生徒の活動を見守ります",
   },
+  {
+    openId: "demo-admin-1",
+    displayName: "校長先生",
+    role: "admin",
+    avatarColor: "purple",
+    description: "学校全体の統計と学校・クラスの管理を確認できます",
+  },
 ];
 
 export default function DemoLogin() {
   const [, setLocation] = useLocation();
   const [selectedUser, setSelectedUser] = useState<DemoUser | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const utils = trpc.useUtils();
 
   const handleDemoLogin = async (user: DemoUser) => {
     setIsLoading(true);
     try {
-      // In a real app, this would call an API to authenticate
-      // For now, we'll simulate a login by storing the user info
-      localStorage.setItem("demoUser", JSON.stringify(user));
+      // デモモードでは、選んだユーザーを auth.me の応答に使う（client/src/demo/handlers.ts）
+      localStorage.setItem(DEMO_USER_KEY, JSON.stringify(user));
+      await utils.invalidate();
       toast.success(`${user.displayName}としてログインしました`);
       
       // Redirect based on role
@@ -213,6 +222,10 @@ export default function DemoLogin() {
             <p>
               • <strong>先生（1名）</strong>：山田先生
               - クラスの活動状況を確認できるダッシュボードにアクセスできます
+            </p>
+            <p>
+              • <strong>管理者（1名）</strong>：校長先生
+              - 学校全体の統計と、学校・クラスの管理画面を確認できます
             </p>
             <p>
               • ユーザーを切り替えることで、異なる視点からアプリケーションを体験できます

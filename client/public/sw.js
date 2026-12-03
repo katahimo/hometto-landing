@@ -1,9 +1,9 @@
-const CACHE_NAME = 'hometto-v1';
+const CACHE_NAME = 'hometto-v2';
+// 本番ビルドに存在するファイルだけを事前キャッシュする（/src/* はビルド後に存在せず、install が失敗する）
 const urlsToCache = [
   '/',
-  '/index.html',
-  '/src/main.tsx',
-  '/src/index.css',
+  '/manifest.json',
+  '/icon-192.png',
 ];
 
 // インストール時にキャッシュを作成
@@ -17,17 +17,25 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// キャッシュから応答を返す
+// ネットワーク優先で応答し、取得できたものをキャッシュする。オフライン時はキャッシュを返す
+// （キャッシュ優先にすると、公開後の更新が再訪問者に反映されない）
 self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) {
+    return;
+  }
   event.respondWith(
-    caches.match(event.request)
+    fetch(request)
       .then((response) => {
-        // キャッシュにあればそれを返し、なければネットワークから取得
-        if (response) {
-          return response;
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
-        return fetch(event.request);
+        return response;
       })
+      .catch(() =>
+        caches.match(request).then((cached) => cached || caches.match('/'))
+      )
   );
 });
 

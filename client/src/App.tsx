@@ -17,6 +17,8 @@ import TeacherDashboard from "./pages/TeacherDashboard";
 import CooperationDemo from "./pages/CooperationDemo";
 import ParentDashboard from "./pages/ParentDashboard";
 import AvatarCustomizer from "./pages/AvatarCustomizer";
+import { IS_DEMO_MODE } from "./demo/config";
+import { DemoBanner } from "./demo/DemoBanner";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -57,6 +59,13 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          {IS_DEMO_MODE && (
+            <>
+              {/* 固定表示の帯でページ末尾が隠れないよう余白を取る */}
+              <div aria-hidden className="h-16" />
+              <DemoBanner />
+            </>
+          )}
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
