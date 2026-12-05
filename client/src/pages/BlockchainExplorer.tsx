@@ -1,3 +1,4 @@
+import { stampLabel } from "@/lib/stamps";
 import { formatKunCount } from "@/lib/homettoKun";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -144,7 +145,7 @@ export default function BlockchainExplorer() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <CardTitle className="text-lg">
-                          {praise.stampType}
+                          {stampLabel(praise.stampType)}
                         </CardTitle>
                         <CardDescription>
                           {praise.message || "メッセージなし"}

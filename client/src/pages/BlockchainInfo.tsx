@@ -7,30 +7,35 @@ import { Link } from "wouter";
 
 export default function BlockchainInfo() {
   const { data: allPraises, isLoading: praisesLoading } = trpc.praise.getAll.useQuery({ limit: 100 });
-  const { data: allCooperations, isLoading: coopsLoading } = trpc.cooperation.getUserCooperations.useQuery({ limit: 100 });
+  const { data: allCooperations, isLoading: coopsLoading } = trpc.cooperation.getAll.useQuery();
+  const { data: allUsers, isLoading: usersLoading } = trpc.user.getAllUsers.useQuery();
 
-  const isLoading = praisesLoading || coopsLoading;
+  const isLoading = praisesLoading || coopsLoading || usersLoading;
+  const nameOf = (id: number) => {
+    const user = allUsers?.find(u => u.id === id);
+    return user?.displayName || user?.name || `User${id}`;
+  };
 
-  // Simulate blockchain transactions
+  // 記録済みのハッシュを表示する（未記録は「記録待ち」）
   const transactions = [
     ...(allPraises || []).map(praise => ({
       id: `praise-${praise.id}`,
       type: "ほめっとくん" as const,
       timestamp: new Date(praise.createdAt),
-      status: "confirmed" as const,
-      hash: `0x${Math.random().toString(16).substring(2, 66)}`,
-      from: `User${praise.fromUserId}`,
-      to: `User${praise.toUserId}`,
+      status: praise.blockchainTxHash ? ("confirmed" as const) : ("pending" as const),
+      hash: praise.blockchainTxHash ?? "",
+      from: nameOf(praise.fromUserId),
+      to: nameOf(praise.toUserId),
       amount: praise.tokenAmount,
     })),
     ...(allCooperations || []).map(coop => ({
-      id: `coop-${coop.cooperation.id}`,
+      id: `coop-${coop.id}`,
       type: "協力NFT" as const,
-      timestamp: new Date(coop.cooperation.createdAt),
-      status: coop.cooperation.currentApprovals >= coop.cooperation.requiredApprovals ? ("confirmed" as const) : ("pending" as const),
-      hash: `0x${Math.random().toString(16).substring(2, 66)}`,
-      from: "Multiple",
-      to: "NFT Minted",
+      timestamp: new Date(coop.createdAt),
+      status: coop.blockchainTxHash ? ("confirmed" as const) : ("pending" as const),
+      hash: coop.blockchainTxHash ?? "",
+      from: coop.title,
+      to: `${coop.currentApprovals}/${coop.requiredApprovals}人が承認`,
       amount: 0,
     })),
   ].sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
@@ -195,7 +200,7 @@ export default function BlockchainInfo() {
                           {tx.amount > 0 && ` (${tx.amount}こ)`}
                         </p>
                         <p className="text-xs text-slate-400 font-mono mt-1">
-                          {tx.hash.substring(0, 20)}...{tx.hash.substring(tx.hash.length - 10)}
+                          {tx.hash ? `${tx.hash.substring(0, 20)}...${tx.hash.substring(tx.hash.length - 10)}` : "記録待ち"}
                         </p>
                       </div>
                       <div className="text-right hidden md:block">

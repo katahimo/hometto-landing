@@ -1,3 +1,4 @@
+import { avatarBgClass } from "@/lib/avatarColor";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -126,18 +127,6 @@ export default function DemoLogin() {
     }
   };
 
-  const getAvatarBgColor = (color: string) => {
-    const colorMap: Record<string, string> = {
-      blue: "bg-blue-200",
-      pink: "bg-pink-200",
-      green: "bg-green-200",
-      purple: "bg-purple-200",
-      orange: "bg-orange-200",
-      red: "bg-red-200",
-    };
-    return colorMap[color] || "bg-gray-200";
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
@@ -170,9 +159,7 @@ export default function DemoLogin() {
               <CardHeader className="text-center pb-3">
                 {/* Avatar */}
                 <div
-                  className={`w-20 h-20 mx-auto mb-4 rounded-full ${getAvatarBgColor(
-                    user.avatarColor
-                  )} flex items-center justify-center`}
+                  className={`w-20 h-20 mx-auto mb-4 rounded-full ${avatarBgClass(user.avatarColor)} flex items-center justify-center`}
                 >
                   <span className="text-3xl font-bold text-white">
                     {user.displayName.charAt(0)}

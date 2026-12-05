@@ -185,8 +185,8 @@ export default function TeacherDashboard() {
                 <Trophy className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground font-bold">総ほめっとくん</p>
-                <p className="text-2xl font-heading font-bold">{stats?.totalPraises || 0} <span className="text-sm font-normal text-slate-400">件</span></p>
+                <p className="text-sm text-muted-foreground font-bold">協力NFT</p>
+                <p className="text-2xl font-heading font-bold">{stats?.totalCooperations || 0} <span className="text-sm font-normal text-slate-400">件</span></p>
               </div>
             </CardContent>
           </Card>
@@ -223,7 +223,7 @@ export default function TeacherDashboard() {
                       cy="50%"
                       labelLine={false}
                       label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={100}
+                      outerRadius="65%"
                       fill="#8884d8"
                       dataKey="count"
                     >

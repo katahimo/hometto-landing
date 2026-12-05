@@ -1,3 +1,4 @@
+import { getLoginUrl } from "@/const";
 import HomettoKun from "@/components/HomettoKun";
 import { formatKunCount } from "@/lib/homettoKun";
 import { trpc } from "@/lib/trpc";
@@ -94,7 +95,7 @@ export default function AvatarCustomizer() {
       <div className="min-h-screen bg-indigo-50 flex items-center justify-center">
         <Card className="p-8 text-center">
           <h2 className="text-2xl font-bold mb-4">ログインが必要です</h2>
-          <Button onClick={() => window.location.href = "/api/auth/login"}>
+          <Button onClick={() => window.location.href = getLoginUrl()}>
             ログイン
           </Button>
         </Card>

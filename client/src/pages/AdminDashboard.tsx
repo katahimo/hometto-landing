@@ -1,3 +1,4 @@
+import { stampShortLabel } from "@/lib/stamps";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,10 +14,10 @@ export default function AdminDashboard() {
   const { data: allUsers, isLoading: usersLoading } = trpc.user.getAllUsers.useQuery();
   
   // Fetch all praises
-  const { data: allPraises, isLoading: praisesLoading } = trpc.praise.getReceived.useQuery({ limit: 1000 });
+  const { data: allPraises, isLoading: praisesLoading } = trpc.praise.getAll.useQuery({ limit: 1000 });
   
   // Fetch all cooperations
-  const { data: allCooperations, isLoading: coopsLoading } = trpc.cooperation.getUserCooperations.useQuery({ limit: 1000 });
+  const { data: allCooperations, isLoading: coopsLoading } = trpc.cooperation.getAll.useQuery();
 
   // Calculate statistics
   const stats = useMemo(() => {
@@ -34,9 +35,7 @@ export default function AdminDashboard() {
     });
 
     const praiseTypeData = Object.entries(praiseTypes).map(([type, count]) => ({
-      name: type === "help" ? "てつだい" :
-            type === "idea" ? "アイデア" :
-            type === "kind" ? "やさしさ" : "がんばり",
+      name: stampShortLabel(type),
       value: count,
     }));
 
@@ -182,7 +181,7 @@ export default function AdminDashboard() {
                     cy="50%"
                     labelLine={false}
                     label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                    outerRadius={100}
+                    outerRadius="65%"
                     fill="#8884d8"
                     dataKey="value"
                   >
@@ -206,12 +205,12 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={stats.topUsers} layout="horizontal">
+                <BarChart data={stats.topUsers} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis type="number" />
                   <YAxis dataKey="name" type="category" width={100} />
                   <Tooltip />
-                  <Bar dataKey="tokens" fill="#4D96FF" />
+                  <Bar dataKey="tokens" name="ほめっとくん" fill="#4D96FF" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>

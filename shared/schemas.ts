@@ -34,7 +34,7 @@ const slug = (max: number) =>
   z.string().regex(/^[a-z0-9-]+$/, "invalid id").min(1).max(max);
 const text = (max: number) => z.string().trim().max(max);
 
-export const listInput = z.object({ limit: z.number().int().min(1).max(200).optional() });
+export const listInput = z.object({ limit: z.number().int().min(1).max(1000).optional() });
 
 export const inputs = {
   updateProfile: z.object({

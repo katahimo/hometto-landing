@@ -1,3 +1,4 @@
+import { avatarBgClass } from "@/lib/avatarColor";
 import HomettoKun from "@/components/HomettoKun";
 import { formatKunCount } from "@/lib/homettoKun";
 import { trpc } from "@/lib/trpc";
@@ -19,7 +20,6 @@ const STAMPS = [
   { id: "try", label: "がんばった", icon: Trophy, color: "text-orange-500", bg: "bg-orange-100" },
 ];
 
-const AVATAR_COLORS = ["bg-blue-400", "bg-pink-400", "bg-green-400", "bg-yellow-400", "bg-purple-400", "bg-red-400", "bg-indigo-400", "bg-teal-400"];
 
 export default function Demo() {
   const [selectedStudent, setSelectedStudent] = useState<number | null>(null);
@@ -121,7 +121,7 @@ export default function Demo() {
           </Link>
           <div className="flex items-center gap-3 bg-secondary/10 px-6 py-2 rounded-full">
             <Users className="h-6 w-6 text-secondary" />
-            <span className="text-xl font-heading font-bold text-secondary-foreground">2年3組</span>
+            <span className="text-xl font-heading font-bold text-secondary">2年3組</span>
           </div>
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">
@@ -129,7 +129,7 @@ export default function Demo() {
               <p className="font-heading font-bold text-lg">{currentUser.displayName || currentUser.name || "ユーザー"}</p>
               <p className="text-xs text-muted-foreground flex items-center gap-1"><HomettoKun size={16} />ほめっとくん: {formatKunCount(currentUser.tokenBalance)}</p>
             </div>
-            <div className={`w-12 h-12 rounded-full ${currentUser.avatarColor ? `bg-${currentUser.avatarColor}` : 'bg-primary'} border-4 border-white shadow-md flex items-center justify-center text-white font-heading font-bold text-xl`}>
+            <div className={`w-12 h-12 rounded-full ${avatarBgClass(currentUser.avatarColor)} border-4 border-white shadow-md flex items-center justify-center text-white font-heading font-bold text-xl`}>
               {(currentUser.displayName || currentUser.name || "U")[0]}
             </div>
           </div>
@@ -164,7 +164,7 @@ export default function Demo() {
                     className="group"
                   >
                     <Card className="p-6 text-center space-y-3 hover:shadow-xl transition-shadow border-2 border-transparent group-hover:border-secondary">
-                      <div className={`w-20 h-20 mx-auto rounded-full ${AVATAR_COLORS[index % AVATAR_COLORS.length]} border-4 border-white shadow-lg flex items-center justify-center text-white font-heading font-bold text-3xl`}>
+                      <div className={`w-20 h-20 mx-auto rounded-full ${avatarBgClass(student.avatarColor)} border-4 border-white shadow-lg flex items-center justify-center text-white font-heading font-bold text-3xl`}>
                         {(student.displayName || student.name || "U")[0]}
                       </div>
                       <p className="font-heading font-bold text-xl">{student.displayName || student.name || `ユーザー${student.id}`}</p>
@@ -242,7 +242,7 @@ export default function Demo() {
                 <Card className="p-8 space-y-6">
                   <div className="flex items-center justify-center gap-6">
                     <div className="text-center">
-                      <div className={`w-16 h-16 mx-auto rounded-full ${currentUser.avatarColor ? `bg-${currentUser.avatarColor}` : 'bg-primary'} border-4 border-white shadow-md flex items-center justify-center text-white font-heading font-bold text-2xl`}>
+                      <div className={`w-16 h-16 mx-auto rounded-full ${avatarBgClass(currentUser.avatarColor)} border-4 border-white shadow-md flex items-center justify-center text-white font-heading font-bold text-2xl`}>
                         {(currentUser.displayName || currentUser.name || "U")[0]}
                       </div>
                       <p className="mt-2 font-bold text-sm">{currentUser.displayName || currentUser.name}</p>
@@ -253,7 +253,7 @@ export default function Demo() {
                     </div>
                     
                     <div className="text-center">
-                      <div className={`w-16 h-16 mx-auto rounded-full ${AVATAR_COLORS[classmates.findIndex(c => c.id === selectedStudent) % AVATAR_COLORS.length]} border-4 border-white shadow-md flex items-center justify-center text-white font-heading font-bold text-2xl`}>
+                      <div className={`w-16 h-16 mx-auto rounded-full ${avatarBgClass(classmates.find(c => c.id === selectedStudent)?.avatarColor)} border-4 border-white shadow-md flex items-center justify-center text-white font-heading font-bold text-2xl`}>
                         {(selectedStudentData?.displayName || selectedStudentData?.name || "U")[0]}
                       </div>
                       <p className="mt-2 font-bold text-sm">{selectedStudentData?.displayName || selectedStudentData?.name}</p>
