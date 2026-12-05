@@ -141,7 +141,7 @@ export default function TeacherDashboard() {
               className="hidden md:flex"
             >
               <Download className="mr-2 h-4 w-4" />
-              トークン履歴CSV
+              ほめっとくん履歴CSV
             </Button>
             <div className="text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full flex items-center gap-2">
               <Calendar className="h-4 w-4" />
@@ -163,7 +163,7 @@ export default function TeacherDashboard() {
                 <Heart className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground font-bold">総ほめトークン</p>
+                <p className="text-sm text-muted-foreground font-bold">総ほめっとくん</p>
                 <p className="text-2xl font-heading font-bold">{stats?.totalPraises || 0} <span className="text-sm font-normal text-slate-400">件</span></p>
               </div>
             </CardContent>
@@ -185,7 +185,7 @@ export default function TeacherDashboard() {
                 <Trophy className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground font-bold">総ほめトークン</p>
+                <p className="text-sm text-muted-foreground font-bold">総ほめっとくん</p>
                 <p className="text-2xl font-heading font-bold">{stats?.totalPraises || 0} <span className="text-sm font-normal text-slate-400">件</span></p>
               </div>
             </CardContent>
@@ -210,7 +210,7 @@ export default function TeacherDashboard() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
-                ほめトークンの種類別分布
+                ほめっとくんの種類別分布
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -288,7 +288,7 @@ export default function TeacherDashboard() {
                     <th className="text-left py-3 px-4 font-bold text-sm text-slate-600">名前</th>
                     <th className="text-center py-3 px-4 font-bold text-sm text-slate-600">送信数</th>
                     <th className="text-center py-3 px-4 font-bold text-sm text-slate-600">受信数</th>
-                    <th className="text-center py-3 px-4 font-bold text-sm text-slate-600">保有トークン</th>
+                    <th className="text-center py-3 px-4 font-bold text-sm text-slate-600">もっているほめっとくん</th>
                     <th className="text-center py-3 px-4 font-bold text-sm text-slate-600">活動度</th>
                   </tr>
                 </thead>

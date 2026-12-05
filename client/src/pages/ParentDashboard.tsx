@@ -1,3 +1,4 @@
+import { formatKunCount } from "@/lib/homettoKun";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -152,8 +153,8 @@ export default function ParentDashboard() {
               </div>
               <div className="bg-white/10 rounded-xl p-3 backdrop-blur-sm">
                 <Trophy className="w-5 h-5 mx-auto mb-1 text-orange-300" />
-                <p className="text-xs text-blue-100">トークン</p>
-                <p className="text-lg font-bold">{currentUser.tokenBalance || 0}</p>
+                <p className="text-xs text-blue-100">ほめっとくん</p>
+                <p className="text-lg font-bold">{formatKunCount(currentUser.tokenBalance)}</p>
               </div>
             </div>
           </CardContent>
@@ -197,7 +198,7 @@ export default function ParentDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-800">
               <MessageCircle className="h-5 w-5 text-primary" />
-              最近もらったほめトークン
+              最近もらったほめっとくん
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -216,7 +217,7 @@ export default function ParentDashboard() {
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-bold text-sm">{praise.message || "ほめトークン"}</p>
+                      <p className="font-bold text-sm">{praise.message || "ほめっとくん"}</p>
                       <p className="text-xs text-slate-400">
                         {new Date(praise.createdAt).toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </p>
@@ -226,7 +227,7 @@ export default function ParentDashboard() {
                 );
               })
             ) : (
-              <p className="text-center text-muted-foreground py-8">まだほめトークンをもらっていません</p>
+              <p className="text-center text-muted-foreground py-8">まだほめっとくんをもらっていません</p>
             )}
           </CardContent>
         </Card>

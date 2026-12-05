@@ -34,7 +34,7 @@ export default function RoleSelection() {
           break;
       }
     } catch (error) {
-      toast.error("ロールの設定に失敗しました");
+      toast.error(error instanceof Error ? error.message : "ロールの設定に失敗しました");
       console.error(error);
     }
   };
@@ -78,7 +78,7 @@ export default function RoleSelection() {
             </CardHeader>
             <CardContent>
               <ul className="space-y-2 text-sm text-slate-600 mb-4">
-                <li>✓ ほめトークンを送る</li>
+                <li>✓ ほめっとくんを送る</li>
                 <li>✓ 協力NFTを作る</li>
                 <li>✓ アバターをカスタマイズ</li>
               </ul>
@@ -139,9 +139,10 @@ export default function RoleSelection() {
               <Button
                 onClick={() => handleRoleSelect("admin")}
                 className="w-full bg-purple-500 hover:bg-purple-600"
-                disabled={updateRoleMutation.isPending}
+                // 管理者ロールは既存の管理者だけが設定できる（サーバー側でも拒否する）
+                disabled={updateRoleMutation.isPending || currentUser?.role !== "admin"}
               >
-                管理者として始める
+                {currentUser?.role === "admin" ? "管理者として始める" : "管理者の設定が必要です"}
               </Button>
             </CardContent>
           </Card>

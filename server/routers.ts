@@ -1,359 +1,291 @@
 import { COOKIE_NAME } from "@shared/const";
+import {
+  AVATAR_ITEM_COSTS,
+  COOPERATION_REWARD,
+  canChangeRole,
+  inputs,
+  isAvatarItemId,
+  listInput,
+} from "@shared/schemas";
+import { toPublicUser, toSelfUser } from "@shared/userView";
+import { TRPCError } from "@trpc/server";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
-import { z } from "zod";
+import { protectedProcedure, publicProcedure, router, staffProcedure } from "./_core/trpc";
 import * as db from "./db";
 import * as symbolBlockchain from "./symbolBlockchain";
 
+const notFound = (message: string) => new TRPCError({ code: "NOT_FOUND", message });
+const forbidden = (message: string) => new TRPCError({ code: "FORBIDDEN", message });
+const badRequest = (message: string) => new TRPCError({ code: "BAD_REQUEST", message });
+
+/** Symbol アカウントがなければ作って保存し、返す */
+async function ensureSymbolAccount(userId: number) {
+  const existing = await db.getUserSymbolAccount(userId);
+  if (existing?.symbolPrivateKey && existing.symbolAddress) {
+    return { privateKey: existing.symbolPrivateKey, address: existing.symbolAddress };
+  }
+  const account = symbolBlockchain.generateNewAccount();
+  await db.updateUserSymbolAccount(userId, {
+    symbolPrivateKey: account.privateKey,
+    symbolPublicKey: account.publicKey,
+    symbolAddress: account.address,
+  });
+  return { privateKey: account.privateKey, address: account.address };
+}
+
+/**
+ * Symbol への記録はベストエフォート。失敗しても DB の記録は残す。
+ * 公開チェーンに残るため、子どもが書いた自由記述のメッセージは載せない。
+ */
+async function recordOnChain(fromUserId: number, toUserId: number, message: string) {
+  try {
+    const sender = await ensureSymbolAccount(fromUserId);
+    const recipient = await ensureSymbolAccount(toUserId);
+    const result = await symbolBlockchain.recordTokenTransaction(
+      sender.privateKey,
+      recipient.address,
+      message
+    );
+    return result.success ? result.hash : undefined;
+  } catch (error) {
+    console.error("[Symbol] Failed to record on blockchain:", error);
+    return undefined;
+  }
+}
+
+async function participantsWithUser(cooperationId: number) {
+  const rows = await db.getCooperationParticipants(cooperationId);
+  return rows.map(row => ({ ...row, user: row.user ? toPublicUser(row.user) : null }));
+}
+
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
+  // socket.io などを足す場合は server/_core/index.ts に登録する。API は /api/ 配下に置く
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query(({ ctx }) => (ctx.user ? toSelfUser(ctx.user) : null)),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       // ログイン時（_core/oauth.ts）と同じ名前の Cookie を消す
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
+      return { success: true } as const;
     }),
   }),
 
-  // User Profile Management
   user: router({
-    getProfile: protectedProcedure.query(async ({ ctx }) => {
-      return ctx.user;
-    }),
-    
+    getProfile: protectedProcedure.query(({ ctx }) => toSelfUser(ctx.user)),
+
     updateProfile: protectedProcedure
-      .input(z.object({
-        displayName: z.string().optional(),
-        avatarColor: z.string().optional(),
-        avatarAccessory: z.string().optional(),
-      }))
+      .input(inputs.updateProfile)
       .mutation(async ({ ctx, input }) => {
+        const accessory = input.avatarAccessory;
+        if (accessory && accessory !== "none" && !(await db.isItemUnlocked(ctx.user.id, accessory))) {
+          throw forbidden("まだアンロックしていないアイテムです");
+        }
         await db.updateUserProfile(ctx.user.id, input);
         return { success: true };
       }),
-    
-    getAllUsers: publicProcedure.query(async () => {
-      return await db.getAllUsers();
+
+    getAllUsers: protectedProcedure.query(async () => {
+      const users = await db.getAllUsers();
+      return users.map(toPublicUser);
     }),
   }),
 
-  // Role Management
   role: router({
     updateUserRole: protectedProcedure
-      .input(z.object({
-        userId: z.number(),
-        role: z.enum(["student", "teacher", "admin"]),
-      }))
+      .input(inputs.updateUserRole)
       .mutation(async ({ ctx, input }) => {
+        if (!canChangeRole(ctx.user, input.userId, input.role)) {
+          throw forbidden("このロールは管理者だけが設定できます");
+        }
         await db.updateUserRole(input.userId, input.role);
         return { success: true };
       }),
-    
-    assignToClass: protectedProcedure
-      .input(z.object({
-        userId: z.number(),
-        classId: z.number(),
-      }))
-      .mutation(async ({ ctx, input }) => {
+
+    assignToClass: staffProcedure
+      .input(inputs.assignToClass)
+      .mutation(async ({ input }) => {
+        if (!(await db.getClassById(input.classId))) throw notFound("Class not found");
         await db.assignUserToClass(input.userId, input.classId);
         return { success: true };
       }),
   }),
 
-  // Praise (ほめトークン)
+  // ほめっとくん（ほめの記録）
   praise: router({
     send: protectedProcedure
-      .input(z.object({
-        toUserId: z.number(),
-        message: z.string().optional(),
-        stampType: z.string(),
-        tokenAmount: z.number().default(1),
-      }))
+      .input(inputs.praiseSend)
       .mutation(async ({ ctx, input }) => {
-        // 送信者のSymbolアカウントを取得または作成
-        let senderAccount = await db.getUserSymbolAccount(ctx.user.id);
-        if (!senderAccount || !senderAccount.symbolPrivateKey) {
-          // Symbolアカウントが存在しない場合は新規作成
-          const newAccount = symbolBlockchain.generateNewAccount();
-          await db.updateUserSymbolAccount(ctx.user.id, {
-            symbolPrivateKey: newAccount.privateKey,
-            symbolPublicKey: newAccount.publicKey,
-            symbolAddress: newAccount.address,
-          });
-          senderAccount = {
-            symbolPrivateKey: newAccount.privateKey,
-            symbolPublicKey: newAccount.publicKey,
-            symbolAddress: newAccount.address,
-          };
-        }
+        if (input.toUserId === ctx.user.id) throw badRequest("自分にはほめっとくんを送れません");
+        if (!(await db.getUserById(input.toUserId))) throw notFound("User not found");
 
-        // 受信者のSymbolアカウントを取得または作成
-        let recipientAccount = await db.getUserSymbolAccount(input.toUserId);
-        if (!recipientAccount || !recipientAccount.symbolAddress) {
-          const newAccount = symbolBlockchain.generateNewAccount();
-          await db.updateUserSymbolAccount(input.toUserId, {
-            symbolPrivateKey: newAccount.privateKey,
-            symbolPublicKey: newAccount.publicKey,
-            symbolAddress: newAccount.address,
-          });
-          recipientAccount = {
-            symbolPrivateKey: newAccount.privateKey,
-            symbolPublicKey: newAccount.publicKey,
-            symbolAddress: newAccount.address,
-          };
-        }
-
-        // データベースにほめトークンを記録
         const praiseId = await db.createPraise({
           fromUserId: ctx.user.id,
           toUserId: input.toUserId,
-          message: input.message,
+          message: input.message || null,
           stampType: input.stampType,
           tokenAmount: input.tokenAmount,
         });
-        
-        // 受信者のトークン残高を増やす
         await db.updateUserTokenBalance(input.toUserId, input.tokenAmount);
 
-        // Symbolブロックチェーンにトランザクションを記録
-        try {
-          const txMessage = `Hometto Praise: ${input.stampType} (${input.tokenAmount} tokens) - ${input.message || 'No message'}`;
-          const txResult = await symbolBlockchain.recordTokenTransaction(
-            senderAccount.symbolPrivateKey!,
-            recipientAccount.symbolAddress!,
-            txMessage
-          );
+        const hash = await recordOnChain(
+          ctx.user.id,
+          input.toUserId,
+          `Hometto Praise: ${input.stampType} x${input.tokenAmount}`
+        );
+        if (hash) await db.updatePraiseBlockchainTxHash(praiseId, hash);
 
-          if (txResult.success && txResult.hash) {
-            // トランザクションハッシュをデータベースに保存
-            await db.updatePraiseBlockchainTxHash(praiseId, txResult.hash);
-          }
-        } catch (error) {
-          console.error('Failed to record on blockchain:', error);
-          // ブロックチェーン記録に失敗してもデータベース記録は成功しているので続行
-        }
-        
         return { success: true, praiseId };
       }),
-    
+
     getReceived: protectedProcedure
-      .input(z.object({ limit: z.number().optional() }))
-      .query(async ({ ctx, input }) => {
-        return await db.getPraisesByUserId(ctx.user.id, input.limit);
-      }),
-    
+      .input(listInput)
+      .query(({ ctx, input }) => db.getPraisesByUserId(ctx.user.id, input.limit)),
+
     getSent: protectedProcedure
-      .input(z.object({ limit: z.number().optional() }))
-      .query(async ({ ctx, input }) => {
-        return await db.getPraisesSentByUser(ctx.user.id, input.limit);
-      }),
-    
-    getAll: publicProcedure
-      .input(z.object({ limit: z.number().optional() }))
-      .query(async ({ input }) => {
-        return await db.getAllPraises(input.limit);
-      }),
+      .input(listInput)
+      .query(({ ctx, input }) => db.getPraisesSentByUser(ctx.user.id, input.limit)),
+
+    getAll: protectedProcedure
+      .input(listInput)
+      .query(({ input }) => db.getAllPraises(input.limit)),
   }),
 
-  // Cooperation (協力NFT)
+  // 協力NFT
   cooperation: router({
     create: protectedProcedure
-      .input(z.object({
-        title: z.string(),
-        description: z.string().optional(),
-        requiredApprovals: z.number(),
-      }))
+      .input(inputs.cooperationCreate)
       .mutation(async ({ ctx, input }) => {
-        // 協力記録を作成
         const cooperationId = await db.createCooperation({
           title: input.title,
-          description: input.description,
+          description: input.description || null,
           requiredApprovals: input.requiredApprovals,
           currentApprovals: 0,
         });
-        
         // 作成者を参加者として追加（未承認）
-        await db.addCooperationParticipant({
-          cooperationId,
-          userId: ctx.user.id,
-          approved: 0,
-        });
-        
+        await db.addCooperationParticipant({ cooperationId, userId: ctx.user.id, approved: 0 });
         return { id: cooperationId, success: true };
       }),
-    
+
     approve: protectedProcedure
-      .input(z.object({
-        cooperationId: z.number(),
-      }))
+      .input(inputs.cooperationApprove)
       .mutation(async ({ ctx, input }) => {
-        await db.approveCooperationParticipant(input.cooperationId, ctx.user.id);
-        
-        // 協力レコードを取得
         const cooperation = await db.getCooperationById(input.cooperationId);
-        if (!cooperation) {
-          throw new Error("Cooperation record not found");
+        if (!cooperation) throw notFound("Cooperation record not found");
+
+        let participants = await db.getCooperationParticipants(cooperation.id);
+        const self = participants.find(p => p.userId === ctx.user.id);
+        if (self?.approved) return { success: true, allApproved: false };
+
+        if (self) {
+          await db.approveCooperationParticipant(cooperation.id, ctx.user.id);
+        } else {
+          // 空きがあれば、承認と同時にメンバーとして参加する
+          if (participants.length >= cooperation.requiredApprovals) {
+            throw forbidden("この協力NFTのメンバーは定員に達しています");
+          }
+          await db.addCooperationParticipant({
+            cooperationId: cooperation.id,
+            userId: ctx.user.id,
+            approved: 1,
+            approvedAt: new Date(),
+          });
         }
-        
-        // currentApprovalsを更新
-        await db.incrementCooperationApprovals(input.cooperationId);
-        
-        // 全員承認済みかチェック
-        const allApproved = cooperation.currentApprovals + 1 >= cooperation.requiredApprovals;
-        
-        // 全員承認済みなら、全員にトークンを付与
-        if (allApproved) {
-          const participants = await db.getCooperationParticipants(input.cooperationId);
-          
-          // 各参加者にトークンを付与
+
+        // 承認数はカウンタを足し込まず、参加者の承認状態から数え直す（二重承認で増えないように）
+        participants = await db.getCooperationParticipants(cooperation.id);
+        const approvedCount = participants.filter(p => p.approved).length;
+        await db.setCooperationApprovals(cooperation.id, approvedCount);
+
+        const wasComplete = cooperation.currentApprovals >= cooperation.requiredApprovals;
+        const allApproved = approvedCount >= cooperation.requiredApprovals;
+        if (allApproved && !wasComplete) {
           for (const participant of participants) {
-            await db.updateUserTokenBalance(participant.userId, 5);
+            await db.updateUserTokenBalance(participant.userId, COOPERATION_REWARD);
           }
-
-          // Symbolブロックチェーンに協力NFTを記録
-          try {
-            const senderParticipant = participants[0];
-            if (!senderParticipant) {
-              throw new Error('Sender not found');
-            }
-
-            const senderAccount = await db.getUserSymbolAccount(senderParticipant.userId);
-            if (!senderAccount || !senderAccount.symbolPrivateKey) {
-              throw new Error('Sender Symbol account not found');
-            }
-
-            const recipientParticipant = participants.length > 1 ? participants[1] : participants[0];
-            const recipientAccount = await db.getUserSymbolAccount(recipientParticipant.userId);
-            if (!recipientAccount || !recipientAccount.symbolAddress) {
-              throw new Error('Recipient Symbol account not found');
-            }
-
-            const txMessage = `Hometto Cooperation NFT: ${cooperation.title} - Completed by ${participants.length} members`;
-            const txResult = await symbolBlockchain.recordTokenTransaction(
-              senderAccount.symbolPrivateKey,
-              recipientAccount.symbolAddress,
-              txMessage
-            );
-
-            if (txResult.success && txResult.hash) {
-              await db.updateCooperationBlockchainTxHash(input.cooperationId, txResult.hash);
-            }
-          } catch (error) {
-            console.error('Failed to record cooperation NFT on blockchain:', error);
-          }
+          const [first, second = first] = participants;
+          const hash = await recordOnChain(
+            first.userId,
+            second.userId,
+            `Hometto Cooperation NFT: ${cooperation.title} - Completed by ${participants.length} members`
+          );
+          if (hash) await db.updateCooperationBlockchainTxHash(cooperation.id, hash);
         }
-        
+
         return { success: true, allApproved };
       }),
-    
-    getById: publicProcedure
-      .input(z.object({ id: z.number() }))
-      .query(async ({ input }) => {
-        const cooperation = await db.getCooperationById(input.id);
-        if (!cooperation) return null;
-        
-        const participants = await db.getCooperationParticipants(input.id);
-        return { ...cooperation, participants };
-      }),
-    
+
+    getById: protectedProcedure.input(inputs.byId).query(async ({ input }) => {
+      const cooperation = await db.getCooperationById(input.id);
+      if (!cooperation) return null;
+      return { ...cooperation, participants: await participantsWithUser(input.id) };
+    }),
+
     getUserCooperations: protectedProcedure
-      .input(z.object({ limit: z.number().optional() }))
-      .query(async ({ ctx, input }) => {
-        return await db.getUserCooperations(ctx.user.id, input.limit);
-      }),
-    
-    getAll: publicProcedure
-      .query(async () => {
-        return await db.getAllCooperations();
-      }),
+      .input(listInput)
+      .query(({ ctx, input }) => db.getUserCooperations(ctx.user.id, input.limit)),
+
+    getAll: protectedProcedure.query(() => db.getAllCooperations()),
   }),
 
-  // Avatar Items (アバターアイテム)
+  // アバターアイテム
   avatar: router({
     unlockItem: protectedProcedure
-      .input(z.object({
-        itemId: z.string(),
-      }))
+      .input(inputs.unlockItem)
       .mutation(async ({ ctx, input }) => {
-        await db.unlockItem({
-          userId: ctx.user.id,
-          itemId: input.itemId,
-        });
+        if (!isAvatarItemId(input.itemId)) throw notFound("Item not found");
+        if (ctx.user.tokenBalance < AVATAR_ITEM_COSTS[input.itemId]) {
+          throw forbidden("ほめっとくんが足りません");
+        }
+        await db.unlockItem({ userId: ctx.user.id, itemId: input.itemId });
         return { success: true };
       }),
-    
-    getUnlockedItems: protectedProcedure
-      .query(async ({ ctx }) => {
-        return await db.getUserUnlockedItems(ctx.user.id);
-      }),
+
+    getUnlockedItems: protectedProcedure.query(({ ctx }) => db.getUserUnlockedItems(ctx.user.id)),
   }),
 
-  // Schools and Classes
+  // 学校・クラス
   school: router({
-    getAll: publicProcedure.query(async () => {
-      return await db.getAllSchools();
+    getAll: protectedProcedure.query(() => db.getAllSchools()),
+
+    create: staffProcedure.input(inputs.schoolCreate).mutation(async ({ input }) => {
+      const schoolId = await db.createSchool({ name: input.name, address: input.address || null });
+      return { id: schoolId, success: true };
     }),
-    
-    create: protectedProcedure
-      .input(z.object({
-        name: z.string(),
-        address: z.string().optional(),
-      }))
-      .mutation(async ({ input }) => {
-        const schoolId = await db.createSchool({
-          name: input.name,
-          address: input.address,
-        });
-        return { id: schoolId, success: true };
-      }),
   }),
 
   class: router({
-    getBySchool: publicProcedure
-      .input(z.object({ schoolId: z.number() }))
-      .query(async ({ input }) => {
-        return await db.getClassesBySchool(input.schoolId);
-      }),
-    
-    create: protectedProcedure
-      .input(z.object({
-        schoolId: z.number(),
-        name: z.string(),
-        grade: z.number().optional(),
-        teacherId: z.number().optional(),
-      }))
-      .mutation(async ({ input }) => {
-        const classId = await db.createClass({
-          schoolId: input.schoolId,
-          name: input.name,
-          grade: input.grade,
-          teacherId: input.teacherId,
-        });
-        return { id: classId, success: true };
-      }),
+    getBySchool: protectedProcedure
+      .input(inputs.bySchool)
+      .query(({ input }) => db.getClassesBySchool(input.schoolId)),
+
+    create: staffProcedure.input(inputs.classCreate).mutation(async ({ input }) => {
+      const classId = await db.createClass({
+        schoolId: input.schoolId,
+        name: input.name,
+        grade: input.grade,
+        teacherId: input.teacherId,
+      });
+      return { id: classId, success: true };
     }),
+  }),
 
   stats: router({
-    getOverview: publicProcedure.query(async () => {
-      const allUsers = await db.getAllUsers();
-      const allPraises = await db.getAllPraises();
-      const allCooperations = await db.getAllCooperations();
-      
+    getOverview: protectedProcedure.query(async () => {
+      const [allUsers, allPraises, allCooperations] = await Promise.all([
+        db.getAllUsers(),
+        db.getAllPraises(),
+        db.getAllCooperations(),
+      ]);
       return {
-        totalUsers: allUsers?.length || 0,
-        totalPraises: allPraises?.length || 0,
-        totalCooperations: allCooperations?.length || 0,
-        averagePraisesPerUser: allUsers && allUsers.length > 0 
-          ? (allPraises?.length || 0) / allUsers.length 
-          : 0,
+        totalUsers: allUsers.length,
+        totalPraises: allPraises.length,
+        totalCooperations: allCooperations.length,
+        averagePraisesPerUser: allUsers.length > 0 ? allPraises.length / allUsers.length : 0,
       };
     }),
   }),
 });
+
 export type AppRouter = typeof appRouter;

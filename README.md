@@ -7,8 +7,8 @@
 
 1.  **Praise Chain (ほめチェーン)**:
     *   良い行動に対する正の強化を行う仕組み。
-    *   先生や保護者が児童に「ほめトークン」を送ることで、モチベーションを向上させます。
-    *   貯まったトークンでアバターアイテムなどをアンロックできるゲーミフィケーション要素を含みます。
+    *   先生や保護者が児童に「ほめっとくん」を送ることで、モチベーションを向上させます。
+    *   貯まったほめっとくんでアバターアイテムなどをアンロックできるゲーミフィケーション要素を含みます。
 
 2.  **Cooperation Chain (協力チェーン)**:
     *   共同作業や協力プレイの達成を記録する仕組み。
@@ -38,7 +38,7 @@
 ### Blockchain (Planned)
 *   **Network**: Symbol Blockchain (Testnet)
 *   **SDK**: Symbol SDK v3 (JavaScript/TypeScript)
-*   **Features**: Token transactions, On-chain data recording, NFT issuance
+*   **Features**: Hometto-kun (praise) transactions, On-chain data recording, NFT issuance
 
 ## プロジェクト構造 (Project Structure)
 
@@ -60,9 +60,9 @@
 
 ### 実装済み (Implemented)
 *   **ロール別ダッシュボード**:
-    *   👨‍🏫 **Teacher**: クラス全体の統計、個別の生徒データ確認、トークン付与。
+    *   👨‍🏫 **Teacher**: クラス全体の統計、個別の生徒データ確認、ほめっとくん付与。
     *   👨‍👩‍👧 **Parent**: 子供の成長記録確認。
-    *   👧 **Student**: アバターカスタマイズ、獲得トークン確認、協力ミッション。
+    *   👧 **Student**: アバターカスタマイズ、獲得ほめっとくん確認、協力ミッション。
     *   🛠 **Admin**: 学校・クラス管理、全体統計。
 *   **リアルタイム通知**: PWA/Service Workerを利用したプッシュ通知。
 *   **データエクスポート**: 成長記録のPDF/CSV出力。
@@ -72,7 +72,7 @@
 ### 開発中/計画中 (Roadmap)
 *   Let's Encrypt / HTTPS対応
 *   **Symbolブロックチェーン統合**:
-    *   トークン送信のオンチェーン記録。
+    *   ほめっとくん送信のオンチェーン記録。
     *   協力証明書のNFT化。
     *   トランザクション履歴の可視化。
 

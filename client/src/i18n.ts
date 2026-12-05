@@ -43,9 +43,9 @@ const resources = {
       "role.admin.desc": "学校全体の統計とクラス管理を行います",
       
       // Demo Page
-      "demo.title": "ほめトークンを送ろう",
+      "demo.title": "ほめっとくんを送ろう",
       "demo.subtitle": "友達の良いところを見つけて、スタンプを送ろう！",
-      "demo.myTokens": "あなたのトークン",
+      "demo.myTokens": "あなたのほめっとくん",
       "demo.selectFriend": "友達を選ぶ",
       "demo.selectStamp": "スタンプを選ぶ",
       "demo.stamp.help": "てつだい",
@@ -53,7 +53,7 @@ const resources = {
       "demo.stamp.kind": "やさしさ",
       "demo.stamp.effort": "がんばり",
       "demo.send": "送る！",
-      "demo.history": "最近のほめトークン",
+      "demo.history": "最近のほめっとくん",
       
       // Blockchain Info
       "blockchain.title": "ブロックチェーン記録",
@@ -114,9 +114,9 @@ const resources = {
       "role.admin.desc": "Manage school-wide statistics and classes",
       
       // Demo Page
-      "demo.title": "Send Praise Tokens",
+      "demo.title": "Send Hometto-kun",
       "demo.subtitle": "Find something good about your friends and send them a stamp!",
-      "demo.myTokens": "Your Tokens",
+      "demo.myTokens": "Your Hometto-kun",
       "demo.selectFriend": "Select a Friend",
       "demo.selectStamp": "Select a Stamp",
       "demo.stamp.help": "Helpful",
@@ -124,7 +124,7 @@ const resources = {
       "demo.stamp.kind": "Kind",
       "demo.stamp.effort": "Hardworking",
       "demo.send": "Send!",
-      "demo.history": "Recent Praise Tokens",
+      "demo.history": "Recent Hometto-kun",
       
       // Blockchain Info
       "blockchain.title": "Blockchain Records",

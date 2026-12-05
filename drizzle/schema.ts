@@ -25,7 +25,7 @@ export const users = mysqlTable("users", {
   displayName: varchar("displayName", { length: 100 }), // ニックネーム
   avatarColor: varchar("avatarColor", { length: 20 }).default("blue"), // アバターの色
   avatarAccessory: varchar("avatarAccessory", { length: 50 }).default("none"), // アバターのアクセサリー
-  tokenBalance: int("tokenBalance").default(0).notNull(), // 所持トークン数
+  tokenBalance: int("tokenBalance").default(0).notNull(), // 所持ほめっとくん数
   schoolId: int("schoolId"), // 学校ID
   classId: int("classId"), // クラスID
   
@@ -39,7 +39,7 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 /**
- * ほめトークン送信記録
+ * ほめっとくん送信記録
  */
 export const praises = mysqlTable("praises", {
   id: int("id").autoincrement().primaryKey(),
@@ -47,7 +47,7 @@ export const praises = mysqlTable("praises", {
   toUserId: int("toUserId").notNull(), // 受信者
   message: text("message"), // コメント
   stampType: varchar("stampType", { length: 50 }).notNull(), // スタンプの種類
-  tokenAmount: int("tokenAmount").default(1).notNull(), // 送信トークン数
+  tokenAmount: int("tokenAmount").default(1).notNull(), // 送信ほめっとくん数
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   blockchainTxHash: varchar("blockchainTxHash", { length: 64 }), // ブロックチェーントランザクションハッシュ
 });

@@ -4,7 +4,23 @@ import { KeyPair } from 'symbol-sdk/symbol';
 
 // Symbolテストネットの設定
 const NETWORK = 'testnet';
-const NODE_URL = 'https://sym-test-03.opening-line.jp:3001';
+const NODE_URL = process.env.SYMBOL_NODE_URL || 'https://sym-test-03.opening-line.jp:3001';
+/** ノードが応答しないときにリクエストを待ち続けないための上限 */
+const REQUEST_TIMEOUT_MS = 10_000;
+/** 転送トランザクションのメッセージ上限（先頭 1 バイトはメッセージ種別） */
+const MAX_MESSAGE_BYTES = 1023;
+
+function fetchNode(path: string, init?: RequestInit) {
+  return fetch(`${NODE_URL}${path}`, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+}
+
+/** 平文メッセージ（種別 0x00 + UTF-8）。上限を超える分は切り詰める */
+function encodeMessage(message: string): Uint8Array {
+  const body = Buffer.from(message, 'utf8').subarray(0, MAX_MESSAGE_BYTES);
+  const bytes = new Uint8Array(body.length + 1);
+  bytes.set(body, 1);
+  return bytes;
+}
 
 /**
  * Symbol Facadeのインスタンスを取得
@@ -46,10 +62,10 @@ export function getAccountFromPrivateKey(privateKeyHex: string) {
 }
 
 /**
- * トークン送信トランザクションを作成してブロックチェーンに記録
+ * ほめっとくん送信トランザクションを作成してブロックチェーンに記録
  * @param senderPrivateKey 送信者の秘密鍵
  * @param recipientAddress 受信者のアドレス
- * @param message メッセージ（トークンの種類など）
+ * @param message メッセージ（スタンプの種類など）
  */
 export async function recordTokenTransaction(
   senderPrivateKey: string,
@@ -71,7 +87,7 @@ export async function recordTokenTransaction(
       fee: BigInt(1000000), // 0.001 XYM
       deadline,
       recipientAddress,
-      message: new Uint8Array(Buffer.from(message, 'utf8')),
+      message: encodeMessage(message),
     });
     
     // トランザクションに署名
@@ -79,7 +95,7 @@ export async function recordTokenTransaction(
     const jsonPayload = facade.transactionFactory.static.attachSignature(transaction, signature);
     
     // トランザクションをノードに送信
-    const response = await fetch(`${NODE_URL}/transactions`, {
+    const response = await fetchNode('/transactions', {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -115,7 +131,7 @@ export async function getNetworkInfo(): Promise<{
   error?: string;
 }> {
   try {
-    const response = await fetch(`${NODE_URL}/chain/info`);
+    const response = await fetchNode('/chain/info');
     
     if (!response.ok) {
       throw new Error('Failed to fetch network info');
@@ -148,8 +164,8 @@ export async function getTransactionHistory(address: string): Promise<Array<{
   message?: string;
 }>> {
   try {
-    const response = await fetch(
-      `${NODE_URL}/transactions/confirmed?address=${address}&pageSize=10&order=desc`
+    const response = await fetchNode(
+      `/transactions/confirmed?address=${encodeURIComponent(address)}&pageSize=10&order=desc`
     );
     
     if (!response.ok) {
@@ -163,7 +179,8 @@ export async function getTransactionHistory(address: string): Promise<Array<{
       type: tx.transaction.type,
       height: tx.meta.height,
       timestamp: tx.meta.timestamp,
-      message: tx.transaction.message ? Buffer.from(tx.transaction.message, 'hex').toString('utf8') : undefined,
+      // 先頭 1 バイト（メッセージ種別）を除いて読む
+      message: tx.transaction.message ? Buffer.from(tx.transaction.message, 'hex').subarray(1).toString('utf8') : undefined,
     }));
   } catch (error) {
     console.error('Failed to get transaction history:', error);
@@ -181,7 +198,7 @@ export async function getAccountBalance(address: string): Promise<{
   error?: string;
 }> {
   try {
-    const response = await fetch(`${NODE_URL}/accounts/${address}`);
+    const response = await fetchNode(`/accounts/${encodeURIComponent(address)}`);
     
     if (!response.ok) {
       throw new Error('Account not found or network error');

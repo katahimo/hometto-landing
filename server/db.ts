@@ -159,7 +159,7 @@ export async function getAllUsers() {
   return await db.select().from(users);
 }
 
-// ===== Praise (ほめトークン) =====
+// ===== Praise (ほめっとくん) =====
 
 export async function createPraise(data: InsertPraise) {
   const db = await getDb();
@@ -287,12 +287,12 @@ export async function getAllCooperations(limit = 50) {
     .limit(limit);
 }
 
-export async function incrementCooperationApprovals(cooperationId: number) {
+export async function setCooperationApprovals(cooperationId: number, currentApprovals: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
   await db.update(cooperations)
-    .set({ currentApprovals: sql`${cooperations.currentApprovals} + 1` })
+    .set({ currentApprovals })
     .where(eq(cooperations.id, cooperationId));
 }
 
@@ -309,6 +309,8 @@ export async function unlockItem(data: InsertUnlockedItem) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
+  // 同じアイテムを二重に記録しない
+  if (await isItemUnlocked(data.userId, data.itemId)) return;
   await db.insert(unlockedItems).values(data);
 }
 

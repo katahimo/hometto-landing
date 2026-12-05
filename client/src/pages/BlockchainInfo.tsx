@@ -15,7 +15,7 @@ export default function BlockchainInfo() {
   const transactions = [
     ...(allPraises || []).map(praise => ({
       id: `praise-${praise.id}`,
-      type: "ほめトークン" as const,
+      type: "ほめっとくん" as const,
       timestamp: new Date(praise.createdAt),
       status: "confirmed" as const,
       hash: `0x${Math.random().toString(16).substring(2, 66)}`,
@@ -175,9 +175,9 @@ export default function BlockchainInfo() {
                   >
                     <div className="flex items-center gap-4 flex-1">
                       <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        tx.type === "ほめトークン" ? "bg-pink-100" : "bg-blue-100"
+                        tx.type === "ほめっとくん" ? "bg-pink-100" : "bg-blue-100"
                       }`}>
-                        {tx.type === "ほめトークン" ? (
+                        {tx.type === "ほめっとくん" ? (
                           <LinkIcon className="h-5 w-5 text-pink-500" />
                         ) : (
                           <Shield className="h-5 w-5 text-blue-500" />
@@ -192,7 +192,7 @@ export default function BlockchainInfo() {
                         </div>
                         <p className="text-sm text-slate-500">
                           {tx.from} → {tx.to}
-                          {tx.amount > 0 && ` (${tx.amount} トークン)`}
+                          {tx.amount > 0 && ` (${tx.amount}こ)`}
                         </p>
                         <p className="text-xs text-slate-400 font-mono mt-1">
                           {tx.hash.substring(0, 20)}...{tx.hash.substring(tx.hash.length - 10)}

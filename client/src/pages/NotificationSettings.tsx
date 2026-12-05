@@ -134,7 +134,7 @@ export default function NotificationSettings() {
               {/* Praise Notifications */}
               <div className="flex items-center justify-between p-4 bg-pink-50 rounded-lg">
                 <div className="flex-1">
-                  <h3 className="font-bold text-slate-800 mb-1">ほめトークン</h3>
+                  <h3 className="font-bold text-slate-800 mb-1">ほめっとくん</h3>
                   <p className="text-sm text-slate-600">
                     誰かがあなたをほめた時に通知します
                   </p>

@@ -131,7 +131,7 @@ export default function AdminDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-pink-100 text-sm font-bold mb-1">総ほめトークン数</p>
+                  <p className="text-pink-100 text-sm font-bold mb-1">総ほめっとくん数</p>
                   <p className="text-4xl font-bold">{stats.totalPraises}</p>
                 </div>
                 <Heart className="w-12 h-12 text-pink-200" />
@@ -143,7 +143,7 @@ export default function AdminDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-green-100 text-sm font-bold mb-1">総トークン保有数</p>
+                  <p className="text-green-100 text-sm font-bold mb-1">みんなのほめっとくん数</p>
                   <p className="text-4xl font-bold">{stats.totalTokens}</p>
                 </div>
                 <Trophy className="w-12 h-12 text-green-200" />
@@ -155,7 +155,7 @@ export default function AdminDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-yellow-100 text-sm font-bold mb-1">平均トークン数</p>
+                  <p className="text-yellow-100 text-sm font-bold mb-1">平均ほめっとくん数</p>
                   <p className="text-4xl font-bold">{stats.avgTokensPerUser}</p>
                 </div>
                 <TrendingUp className="w-12 h-12 text-yellow-200" />
@@ -170,7 +170,7 @@ export default function AdminDashboard() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
-                ほめトークンの種類別分布
+                ほめっとくんの種類別分布
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -201,7 +201,7 @@ export default function AdminDashboard() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BarChart3 className="h-5 w-5 text-primary" />
-                トークン保有ランキング（Top 10）
+                ほめっとくんランキング（Top 10）
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -227,13 +227,13 @@ export default function AdminDashboard() {
             </p>
             <ul className="space-y-2 list-disc list-inside">
               <li>
-                <strong>活発な交流:</strong> 1人あたり平均{stats.avgTokensPerUser}トークンを保有しており、クラス内での相互承認が活発に行われています。
+                <strong>活発な交流:</strong> 1人あたり平均{stats.avgTokensPerUser}このほめっとくんを持っており、クラス内での相互承認が活発に行われています。
               </li>
               <li>
-                <strong>多様な評価:</strong> {stats.praiseTypeData.length}種類のほめトークンがバランスよく使われており、多様な良い行動が評価されています。
+                <strong>多様な評価:</strong> {stats.praiseTypeData.length}種類のほめっとくんがバランスよく使われており、多様な良い行動が評価されています。
               </li>
               <li>
-                <strong>継続的な成長:</strong> 総ほめトークン数{stats.totalPraises}件は、子どもたちが日々成長し続けている証です。
+                <strong>継続的な成長:</strong> 総ほめっとくん{stats.totalPraises}件は、子どもたちが日々成長し続けている証です。
               </li>
             </ul>
           </CardContent>

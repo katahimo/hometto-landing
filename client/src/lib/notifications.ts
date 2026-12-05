@@ -44,7 +44,7 @@ export function showPraiseNotification(from: string, message: string, stampType:
                 stampType === "idea" ? "💡" :
                 stampType === "kind" ? "✨" : "🏆";
   
-  showNotification(`${emoji} ${from}さんからほめトークン！`, {
+  showNotification(`${emoji} ${from}さんからほめっとくん！`, {
     body: message || "あなたをほめました",
     tag: "praise",
     requireInteraction: false,

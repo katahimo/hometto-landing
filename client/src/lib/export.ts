@@ -38,12 +38,12 @@ export function exportGrowthReportPDF(data: {
   doc.setFontSize(12);
   doc.text(`Student: ${data.userName}`, 20, 35);
   doc.text(`Class: ${data.className}`, 20, 42);
-  doc.text(`Total Tokens: ${data.totalTokens}`, 20, 49);
+  doc.text(`Total Hometto-kun: ${data.totalTokens}`, 20, 49);
   doc.text(`Report Date: ${new Date().toLocaleDateString("ja-JP")}`, 20, 56);
   
-  // ほめトークン履歴
+  // ほめっとくん履歴
   doc.setFontSize(14);
-  doc.text("Praise Tokens Received", 20, 70);
+  doc.text("Hometto-kun Received", 20, 70);
   
   const praiseTableData = data.praisesReceived.map(p => [
     new Date(p.createdAt).toLocaleDateString("ja-JP"),
@@ -84,7 +84,7 @@ export function exportGrowthReportPDF(data: {
 }
 
 /**
- * トークン履歴をPDFで出力
+ * ほめっとくん履歴をPDFで出力
  */
 export function exportTokenHistoryPDF(data: {
   userName: string;
@@ -100,7 +100,7 @@ export function exportTokenHistoryPDF(data: {
   const doc = new jsPDF();
   
   doc.setFontSize(20);
-  doc.text("Token History", 20, 20);
+  doc.text("Hometto-kun History", 20, 20);
   
   doc.setFontSize(12);
   doc.text(`Student: ${data.userName}`, 20, 35);
@@ -117,13 +117,13 @@ export function exportTokenHistoryPDF(data: {
   
   autoTable(doc, {
     startY: 50,
-    head: [["Date", "From", "To", "Type", "Tokens", "Message"]],
+    head: [["Date", "From", "To", "Type", "Hometto-kun", "Message"]],
     body: tableData,
     styles: { fontSize: 8 },
     headStyles: { fillColor: [255, 107, 107] },
   });
   
-  doc.save(`hometto_tokens_${data.userName}_${new Date().toISOString().split("T")[0]}.pdf`);
+  doc.save(`hometto_kun_${data.userName}_${new Date().toISOString().split("T")[0]}.pdf`);
 }
 
 /**
@@ -141,7 +141,7 @@ export function exportUsersCSV(users: Array<{
     ID: u.id,
     Name: u.displayName || u.name || "",
     Role: u.role,
-    "Token Balance": u.tokenBalance,
+    "Hometto-kun Balance": u.tokenBalance,
     "Created At": new Date(u.createdAt).toLocaleDateString("ja-JP"),
   }));
   
@@ -150,7 +150,7 @@ export function exportUsersCSV(users: Array<{
 }
 
 /**
- * トークン履歴をCSVで出力
+ * ほめっとくん履歴をCSVで出力
  */
 export function exportTokenHistoryCSV(praises: Array<{
   from: string;
@@ -165,12 +165,12 @@ export function exportTokenHistoryCSV(praises: Array<{
     From: p.from,
     To: p.to,
     Type: p.stampType,
-    Tokens: p.tokenAmount,
+    "Hometto-kun": p.tokenAmount,
     Message: p.message || "",
   }));
   
   const csv = unparse(csvData);
-  downloadCSV(csv, `hometto_token_history_${new Date().toISOString().split("T")[0]}.csv`);
+  downloadCSV(csv, `hometto_kun_history_${new Date().toISOString().split("T")[0]}.csv`);
 }
 
 /**

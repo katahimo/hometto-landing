@@ -46,10 +46,10 @@ describe("demo handlers", () => {
     await expect(call("user.getProfile")).rejects.toBeInstanceOf(DemoProcedureError);
   });
 
-  it("ほめトークンを送ると受信者の残高と履歴が増え、模擬ハッシュが付く", async () => {
+  it("ほめっとくんを送ると受信者の残高と履歴が増え、模擬ハッシュが付く", async () => {
     loginAs("demo-user-1");
     const users = await call<any[]>("user.getAllUsers");
-    const hanako = users.find(u => u.openId === "demo-user-2");
+    const hanako = users.find(u => u.displayName === "花子");
     const before = hanako.tokenBalance;
 
     const result = await call("praise.send", { toUserId: hanako.id, stampType: "kind", message: "やさしいね", tokenAmount: 1 });
@@ -64,7 +64,7 @@ describe("demo handlers", () => {
     expect(latest.createdAt).toBeInstanceOf(Date);
   });
 
-  it("協力NFTは本人の承認で残りのメンバーの承認が模擬され、全員に 5 トークン付く", async () => {
+  it("協力NFTは本人の承認で残りのメンバーの承認が模擬され、全員に ほめっとくんが 5こ付く", async () => {
     loginAs("demo-user-1");
     const { id } = await call<{ id: number }>("cooperation.create", { title: "テスト", requiredApprovals: 4 });
     const created = await call<any>("cooperation.getById", { id });
@@ -88,8 +88,36 @@ describe("demo handlers", () => {
     await expect(call("cooperation.approve", { cooperationId: 3 })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("秘密鍵を保持しない", async () => {
+  it("ユーザー一覧に秘密鍵・メール・openId を含めない", async () => {
+    loginAs("demo-user-1");
     const users = await call<any[]>("user.getAllUsers");
-    expect(users.every(u => u.symbolPrivateKey === null)).toBe(true);
+    for (const u of users) {
+      expect(u).not.toHaveProperty("symbolPrivateKey");
+      expect(u).not.toHaveProperty("email");
+      expect(u).not.toHaveProperty("openId");
+    }
+    expect(await call("auth.me")).not.toHaveProperty("symbolPrivateKey");
+  });
+
+  it("自分には送れず、送れる数には上限がある", async () => {
+    loginAs("demo-user-1");
+    await expect(call("praise.send", { toUserId: 1, stampType: "kind" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(call("praise.send", { toUserId: 2, stampType: "kind", tokenAmount: 1000 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(call("praise.send", { toUserId: 2, stampType: "kind", tokenAmount: -5 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("生徒は自分を管理者にできず、学校も作れない", async () => {
+    loginAs("demo-user-1");
+    await expect(call("role.updateUserRole", { userId: 1, role: "admin" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(call("school.create", { name: "x" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(await call("role.updateUserRole", { userId: 1, role: "teacher" })).toEqual({ success: true });
+  });
+
+  it("ほめっとくんが足りないアイテムはアンロックできない", async () => {
+    loginAs("demo-user-1");
+    const me = await call<any>("auth.me");
+    expect(me.tokenBalance).toBeLessThan(50);
+    await expect(call("avatar.unlockItem", { itemId: "crown" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(call("avatar.unlockItem", { itemId: "unknown" })).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });

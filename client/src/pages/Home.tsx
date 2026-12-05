@@ -1,3 +1,4 @@
+import HomettoKun from "@/components/HomettoKun";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -180,8 +181,12 @@ export default function Home() {
                 </div>
                 <CardContent className="p-8">
                   <p className="text-muted-foreground mb-6">
-                    友達の良い行動を見つけたら、タブレットから「ほめトークン」を送ります。
+                    友達の良い行動を見つけたら、タブレットから「ほめっとくん」を送ります。
                     ネガティブな評価は一切なし。先生は見守るだけで、子どもたちが主役です。
+                  </p>
+                  <p className="flex items-center gap-2 text-sm text-foreground/80 mb-6">
+                    <HomettoKun size={40} className="shrink-0" />
+                    <span>ほめっとくんは、ほめ言葉をお友達にとどけてくれる小さなキャラクターです。</span>
                   </p>
                   <ul className="space-y-3">
                     <li className="flex items-center gap-2 text-sm font-bold text-foreground/80">

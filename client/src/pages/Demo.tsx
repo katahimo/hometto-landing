@@ -1,3 +1,5 @@
+import HomettoKun from "@/components/HomettoKun";
+import { formatKunCount } from "@/lib/homettoKun";
 import { trpc } from "@/lib/trpc";
 import { getLoginUrl } from "@/const";
 import { showPraiseNotification } from "@/lib/notifications";
@@ -34,7 +36,7 @@ export default function Demo() {
   const sendPraiseMutation = trpc.praise.send.useMutation({
     onSuccess: () => {
       setIsSent(true);
-      toast.success("ほめトークンを送ったよ！");
+      toast.success("ほめっとくんを送ったよ！");
       
       // 受信者側での通知（デモ用）
       if (localStorage.getItem("notif_praise") !== "false") {
@@ -88,7 +90,7 @@ export default function Demo() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="p-8 text-center">
           <h2 className="text-2xl font-bold mb-4">ログインが必要です</h2>
-          <p className="text-muted-foreground mb-6">ほめトークンを送るにはログインしてください</p>
+          <p className="text-muted-foreground mb-6">ほめっとくんを送るにはログインしてください</p>
           <Button onClick={() => window.location.href = getLoginUrl()}>
             ログイン
           </Button>
@@ -125,7 +127,7 @@ export default function Demo() {
             <div className="text-right hidden sm:block">
               <p className="text-sm text-muted-foreground font-bold">じぶん</p>
               <p className="font-heading font-bold text-lg">{currentUser.displayName || currentUser.name || "ユーザー"}</p>
-              <p className="text-xs text-muted-foreground">トークン: {currentUser.tokenBalance || 0}</p>
+              <p className="text-xs text-muted-foreground flex items-center gap-1"><HomettoKun size={16} />ほめっとくん: {formatKunCount(currentUser.tokenBalance)}</p>
             </div>
             <div className={`w-12 h-12 rounded-full ${currentUser.avatarColor ? `bg-${currentUser.avatarColor}` : 'bg-primary'} border-4 border-white shadow-md flex items-center justify-center text-white font-heading font-bold text-xl`}>
               {(currentUser.displayName || currentUser.name || "U")[0]}
@@ -147,7 +149,7 @@ export default function Demo() {
             >
               <div className="text-center space-y-2">
                 <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground">
-                  だれに <span className="text-secondary">ほめトークン</span> をおくる？
+                  だれに <span className="text-secondary">ほめっとくん</span> をおくる？
                 </h2>
                 <p className="text-xl text-muted-foreground">おともだちを タップしてね</p>
               </div>
@@ -166,7 +168,7 @@ export default function Demo() {
                         {(student.displayName || student.name || "U")[0]}
                       </div>
                       <p className="font-heading font-bold text-xl">{student.displayName || student.name || `ユーザー${student.id}`}</p>
-                      <p className="text-xs text-muted-foreground">トークン: {student.tokenBalance || 0}</p>
+                      <p className="text-xs text-muted-foreground">ほめっとくん: {formatKunCount(student.tokenBalance)}</p>
                     </Card>
                   </motion.button>
                 ))}
