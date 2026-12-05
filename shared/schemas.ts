@@ -6,9 +6,9 @@ import { z } from "zod";
 
 /** 1 回のほめで送れるほめっとくんの上限 */
 export const PRAISE_MAX_AMOUNT = 5;
-/** 協力NFT が全員承認されたとき、参加者 1 人ずつに届くほめっとくんの数 */
+/** きずなっぴが全員承認されたとき、参加者 1 人ずつに届くほめっとくんの数 */
 export const COOPERATION_REWARD = 5;
-/** 協力NFT の参加人数（必要承認数）の上限 */
+/** きずなっぴの参加人数（必要承認数）の上限 */
 export const COOPERATION_MAX_MEMBERS = 10;
 
 /**

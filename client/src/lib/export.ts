@@ -60,10 +60,10 @@ export function exportGrowthReportPDF(data: {
     headStyles: { fillColor: [77, 150, 255] },
   });
   
-  // 協力NFT履歴
+  // きずなっぴ履歴
   const finalY = (doc as any).lastAutoTable.finalY || 75;
   doc.setFontSize(14);
-  doc.text("Cooperation NFTs", 20, finalY + 15);
+  doc.text("Kizunappi (Cooperation Records)", 20, finalY + 15);
   
   const coopTableData = data.cooperations.map(c => [
     new Date(c.createdAt).toLocaleDateString("ja-JP"),

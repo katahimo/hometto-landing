@@ -1,4 +1,5 @@
 import HomettoKun from "@/components/HomettoKun";
+import Kizunappi from "@/components/Kizunappi";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -218,8 +219,12 @@ export default function Home() {
                 </div>
                 <CardContent className="p-8">
                   <p className="text-muted-foreground mb-6">
-                    グループ活動や掃除など、協力できたらメンバー全員で「協力NFT」を共同発行。
+                    グループ活動や掃除など、協力できたらメンバー全員で「きずなっぴ」をいっしょに生み出します。
                     Symbolブロックチェーンのアグリゲートトランザクションで「一緒にやった」を証明。
+                  </p>
+                  <p className="flex items-center gap-2 text-sm text-foreground/80 mb-6">
+                    <Kizunappi size={40} className="shrink-0" />
+                    <span>きずなっぴは、みんなで力を合わせたしるしに生まれるキャラクターです。</span>
                   </p>
                   <ul className="space-y-3">
                     <li className="flex items-center gap-2 text-sm font-bold text-foreground/80">
@@ -318,7 +323,7 @@ export default function Home() {
                   <Star className="w-8 h-8 text-secondary" />
                 </div>
                 <h3 className="text-xl font-bold mb-3">探究学習ポートフォリオ</h3>
-                <p className="text-muted-foreground text-sm">プロジェクト学習の成果やプロセスをNFTとして蓄積し、独自のポートフォリオに。</p>
+                <p className="text-muted-foreground text-sm">プロジェクト学習の成果やプロセスを記録として蓄積し、独自のポートフォリオに。</p>
               </div>
               <div className="bg-white p-8 rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 text-center group">
                 <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">

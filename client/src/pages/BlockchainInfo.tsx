@@ -30,7 +30,7 @@ export default function BlockchainInfo() {
     })),
     ...(allCooperations || []).map(coop => ({
       id: `coop-${coop.id}`,
-      type: "協力NFT" as const,
+      type: "きずなっぴ" as const,
       timestamp: new Date(coop.createdAt),
       status: coop.blockchainTxHash ? ("confirmed" as const) : ("pending" as const),
       hash: coop.blockchainTxHash ?? "",
@@ -247,9 +247,9 @@ export default function BlockchainInfo() {
                 <span className="text-xs font-bold text-primary">2</span>
               </div>
               <div>
-                <p className="font-bold">NFT発行機能の実装</p>
+                <p className="font-bold">きずなっぴ発行機能の実装</p>
                 <p className="text-sm text-slate-600">
-                  協力NFTを実際のNFTとして発行し、ウォレットで管理できるようにします
+                  きずなっぴをブロックチェーン上の記念データ（NFT）として発行し、ウォレットで管理できるようにします
                 </p>
               </div>
             </div>

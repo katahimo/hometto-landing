@@ -56,7 +56,7 @@ export type Praise = typeof praises.$inferSelect;
 export type InsertPraise = typeof praises.$inferInsert;
 
 /**
- * 協力NFT記録
+ * きずなっぴ記録
  */
 export const cooperations = mysqlTable("cooperations", {
   id: int("id").autoincrement().primaryKey(),

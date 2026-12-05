@@ -205,7 +205,7 @@ export async function getAllPraises(limit = 100) {
     .limit(limit);
 }
 
-// ===== Cooperation (協力NFT) =====
+// ===== Cooperation (きずなっぴ) =====
 
 export async function createCooperation(data: InsertCooperation) {
   const db = await getDb();

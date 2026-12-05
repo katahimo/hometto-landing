@@ -152,7 +152,7 @@ export const appRouter = router({
       .query(({ input }) => db.getAllPraises(input.limit)),
   }),
 
-  // 協力NFT
+  // きずなっぴ（協力）
   cooperation: router({
     create: protectedProcedure
       .input(inputs.cooperationCreate)
@@ -183,7 +183,7 @@ export const appRouter = router({
         } else {
           // 空きがあれば、承認と同時にメンバーとして参加する
           if (participants.length >= cooperation.requiredApprovals) {
-            throw forbidden("この協力NFTのメンバーは定員に達しています");
+            throw forbidden("このきずなっぴのメンバーは定員に達しています");
           }
           await db.addCooperationParticipant({
             cooperationId: cooperation.id,

@@ -148,9 +148,9 @@ export default function NotificationSettings() {
               {/* Cooperation Notifications */}
               <div className="flex items-center justify-between p-4 bg-purple-50 rounded-lg">
                 <div className="flex-1">
-                  <h3 className="font-bold text-slate-800 mb-1">協力NFT</h3>
+                  <h3 className="font-bold text-slate-800 mb-1">きずなっぴ</h3>
                   <p className="text-sm text-slate-600">
-                    協力NFTの承認状況を通知します
+                    きずなっぴの承認状況を通知します
                   </p>
                 </div>
                 <Switch

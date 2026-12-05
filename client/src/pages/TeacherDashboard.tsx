@@ -185,7 +185,7 @@ export default function TeacherDashboard() {
                 <Trophy className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground font-bold">協力NFT</p>
+                <p className="text-sm text-muted-foreground font-bold">きずなっぴ</p>
                 <p className="text-2xl font-heading font-bold">{stats?.totalCooperations || 0} <span className="text-sm font-normal text-slate-400">件</span></p>
               </div>
             </CardContent>

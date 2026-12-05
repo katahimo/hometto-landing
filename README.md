@@ -12,7 +12,7 @@
 
 2.  **Cooperation Chain (協力チェーン)**:
     *   共同作業や協力プレイの達成を記録する仕組み。
-    *   グループでのミッション達成時に「協力NFT」を発行し、チームワークを可視化します。
+    *   グループでのミッション達成時に「きずなっぴ」を生み出しし、チームワークを可視化します。
 
 ## 技術スタック (Tech Stack)
 
@@ -38,7 +38,7 @@
 ### Blockchain (Planned)
 *   **Network**: Symbol Blockchain (Testnet)
 *   **SDK**: Symbol SDK v3 (JavaScript/TypeScript)
-*   **Features**: Hometto-kun (praise) transactions, On-chain data recording, NFT issuance
+*   **Features**: Hometto-kun (praise) transactions, On-chain data recording, Kizunappi (cooperation record) issuance
 
 ## プロジェクト構造 (Project Structure)
 
@@ -73,7 +73,7 @@
 *   Let's Encrypt / HTTPS対応
 *   **Symbolブロックチェーン統合**:
     *   ほめっとくん送信のオンチェーン記録。
-    *   協力証明書のNFT化。
+    *   きずなっぴ（協力のしるし）のオンチェーン記録。
     *   トランザクション履歴の可視化。
 
 ## セットアップと実行 (Setup & Run)

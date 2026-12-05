@@ -30,7 +30,7 @@ const DEMO_USERS: DemoUser[] = [
     displayName: "花子",
     role: "student",
     avatarColor: "pink",
-    description: "協力的な学生。協力NFTに参加します",
+    description: "協力的な学生。きずなっぴに参加します",
   },
   {
     openId: "demo-user-3",
@@ -204,7 +204,7 @@ export default function DemoLogin() {
           <CardContent className="text-sm text-blue-800 space-y-2">
             <p>
               • <strong>生徒（5名）</strong>：太郎、花子、次郎、美咲、健太
-              - ほめっとくんを送受信したり、協力NFTに参加したりできます
+              - ほめっとくんを送受信したり、きずなっぴに参加したりできます
             </p>
             <p>
               • <strong>先生（1名）</strong>：山田先生

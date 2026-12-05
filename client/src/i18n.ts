@@ -36,7 +36,7 @@ const resources = {
       // Role Selection
       "role.title": "あなたの役割を選んでください",
       "role.student": "生徒",
-      "role.student.desc": "友達をほめたり、協力NFTを作成します",
+      "role.student.desc": "友達をほめたり、きずなっぴをつくります",
       "role.teacher": "先生",
       "role.teacher.desc": "クラスの成長を見守り、データを確認します",
       "role.admin": "管理者",
@@ -107,7 +107,7 @@ const resources = {
       // Role Selection
       "role.title": "Select Your Role",
       "role.student": "Student",
-      "role.student.desc": "Praise friends and create cooperation NFTs",
+      "role.student.desc": "Praise friends and create Kizunappi",
       "role.teacher": "Teacher",
       "role.teacher.desc": "Monitor class growth and view data",
       "role.admin": "Administrator",

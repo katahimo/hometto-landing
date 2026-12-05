@@ -64,7 +64,7 @@ describe("demo handlers", () => {
     expect(latest.createdAt).toBeInstanceOf(Date);
   });
 
-  it("協力NFTは本人の承認で残りのメンバーの承認が模擬され、全員に ほめっとくんが 5こ付く", async () => {
+  it("きずなっぴは本人の承認で残りのメンバーの承認が模擬され、全員に ほめっとくんが 5こ付く", async () => {
     loginAs("demo-user-1");
     const { id } = await call<{ id: number }>("cooperation.create", { title: "テスト", requiredApprovals: 4 });
     const created = await call<any>("cooperation.getById", { id });
@@ -83,7 +83,7 @@ describe("demo handlers", () => {
     }
   });
 
-  it("メンバー以外は協力NFTを承認できない", async () => {
+  it("メンバー以外はきずなっぴを承認できない", async () => {
     loginAs("demo-teacher-1");
     await expect(call("cooperation.approve", { cooperationId: 3 })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });

@@ -11,7 +11,7 @@ export function toSelfUser(user: User): SelfUser {
   return rest;
 }
 
-/** 他人向け（一覧・協力NFT の参加者など） */
+/** 他人向け（一覧・きずなっぴ の参加者など） */
 export type PublicUser = Pick<
   User,
   | "id"

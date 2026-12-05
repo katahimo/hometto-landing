@@ -236,13 +236,13 @@ export default function ParentDashboard() {
           </CardContent>
         </Card>
 
-        {/* Cooperation NFTs */}
+        {/* Cooperation (きずなっぴ) */}
         {cooperations && cooperations.length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-slate-800">
                 <Trophy className="h-5 w-5 text-primary" />
-                協力NFT
+                きずなっぴ
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">

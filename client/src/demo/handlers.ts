@@ -239,7 +239,7 @@ const handlers: Record<string, Handler> = {
     const self = participants.find(p => p.userId === user.id);
     if (!self) {
       throw new DemoProcedureError(
-        "この協力NFTのメンバーではありません。参加メンバーのユーザーに切り替えてください",
+        "このきずなっぴのメンバーではありません。参加メンバーのユーザーに切り替えてください",
         "FORBIDDEN"
       );
     }

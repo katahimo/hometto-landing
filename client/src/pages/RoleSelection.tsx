@@ -79,7 +79,7 @@ export default function RoleSelection() {
             <CardContent>
               <ul className="space-y-2 text-sm text-slate-600 mb-4">
                 <li>✓ ほめっとくんを送る</li>
-                <li>✓ 協力NFTを作る</li>
+                <li>✓ きずなっぴをつくる</li>
                 <li>✓ アバターをカスタマイズ</li>
               </ul>
               <Button

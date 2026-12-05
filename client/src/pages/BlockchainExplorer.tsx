@@ -49,7 +49,7 @@ export default function BlockchainExplorer() {
             ブロックチェーン記録
           </h1>
           <p className="text-slate-600">
-            ほめっとくんと協力NFTがSymbolテストネットに記録された履歴を確認できます
+            ほめっとくんときずなっぴがSymbolテストネットに記録された履歴を確認できます
           </p>
           {IS_DEMO_MODE && (
             <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
@@ -91,7 +91,7 @@ export default function BlockchainExplorer() {
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">協力NFT記録</p>
+                  <p className="text-sm text-muted-foreground">きずなっぴ記録</p>
                   <p className="text-2xl font-bold">{cooperationsWithTx.length}</p>
                 </div>
               </div>
@@ -120,7 +120,7 @@ export default function BlockchainExplorer() {
               ほめっとくん ({praisesWithTx.length})
             </TabsTrigger>
             <TabsTrigger value="cooperations">
-              協力NFT ({cooperationsWithTx.length})
+              きずなっぴ ({cooperationsWithTx.length})
             </TabsTrigger>
           </TabsList>
 
@@ -211,7 +211,7 @@ export default function BlockchainExplorer() {
             ) : cooperationsWithTx.length === 0 ? (
               <Card>
                 <CardContent className="p-6 text-center text-muted-foreground">
-                  ブロックチェーンに記録された協力NFTはまだありません
+                  ブロックチェーンに記録されたきずなっぴはまだありません
                 </CardContent>
               </Card>
             ) : (

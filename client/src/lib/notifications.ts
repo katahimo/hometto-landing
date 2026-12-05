@@ -52,7 +52,7 @@ export function showPraiseNotification(from: string, message: string, stampType:
 }
 
 export function showCooperationNotification(title: string, currentApprovals: number, requiredApprovals: number) {
-  showNotification(`🤝 協力NFT: ${title}`, {
+  showNotification(`🤝 きずなっぴ: ${title}`, {
     body: `承認状況: ${currentApprovals}/${requiredApprovals}`,
     tag: "cooperation",
     requireInteraction: false,
@@ -60,7 +60,7 @@ export function showCooperationNotification(title: string, currentApprovals: num
 }
 
 export function showCooperationCompleteNotification(title: string) {
-  showNotification(`🎉 協力NFT完成！`, {
+  showNotification(`🎉 きずなっぴ完成！`, {
     body: `「${title}」が全員の承認を得ました！`,
     tag: "cooperation-complete",
     requireInteraction: true,

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, Link as LinkIcon, Loader2, Shield, Users } from "lucide-react";
+import Kizunappi from "@/components/Kizunappi";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
@@ -18,7 +19,7 @@ export default function CooperationDemo() {
   // Fetch current user
   const { data: currentUser } = trpc.user.getProfile.useQuery();
   
-  // Fetch all cooperation NFTs
+  // Fetch all cooperations (きずなっぴ)
   const { data: allCoops, refetch: refetchCoops } = trpc.cooperation.getAll.useQuery();
   
   // Fetch specific cooperation details
@@ -31,7 +32,7 @@ export default function CooperationDemo() {
   const createCoopMutation = trpc.cooperation.create.useMutation({
     onSuccess: (data) => {
       setSelectedCoopId(data.id);
-      toast.success("協力NFTを作成しました！");
+      toast.success("きずなっぴをつくりました！");
       refetchCoops();
     },
     onError: (error) => {
@@ -55,7 +56,7 @@ export default function CooperationDemo() {
     if (coopDetails && coopDetails.requiredApprovals === coopDetails.currentApprovals) {
       setIsComplete(true);
       setTimeout(() => {
-        toast.success("🎉 協力NFTが発行されました！");
+        toast.success("🎉 きずなっぴが生まれました！");
         
         // 完成通知
         if (localStorage.getItem("notif_cooperation") !== "false") {
@@ -101,7 +102,7 @@ export default function CooperationDemo() {
       <main className="container py-8 max-w-4xl">
         <div className="text-center mb-12 space-y-4">
           <h1 className="text-3xl md:text-4xl font-heading font-bold text-slate-800">
-            みんなで <span className="text-primary">協力NFT</span> をつくろう！
+            みんなで <span className="text-primary">きずなっぴ</span> をつくろう！
           </h1>
           <p className="text-xl text-slate-500">
             メンバー全員が「承認（しょうにん）」すると、ブロックチェーンに記録されるよ。
@@ -118,9 +119,9 @@ export default function CooperationDemo() {
           <div className="text-center space-y-8">
             <Card className="p-12 max-w-md mx-auto">
               <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Users className="w-12 h-12 text-primary" />
+                <Kizunappi size={72} />
               </div>
-              <h2 className="text-2xl font-heading font-bold mb-4">新しい協力NFTを作成</h2>
+              <h2 className="text-2xl font-heading font-bold mb-4">新しいきずなっぴをつくる</h2>
               <p className="text-slate-500 mb-6">
                 みんなで協力したことを、ブロックチェーンに記録しましょう！
               </p>
@@ -144,7 +145,7 @@ export default function CooperationDemo() {
             {/* Existing Cooperations */}
             {allCoops && allCoops.length > 0 && (
               <div className="mt-12">
-                <h3 className="text-xl font-bold mb-4">過去の協力NFT</h3>
+                <h3 className="text-xl font-bold mb-4">過去のきずなっぴ</h3>
                 <div className="grid gap-4">
                   {allCoops.map((coop: any) => (
                     <Card
@@ -173,7 +174,7 @@ export default function CooperationDemo() {
         ) : (
           /* Cooperation Approval View */
           <div className="grid md:grid-cols-2 gap-8 items-center">
-            {/* Left: NFT Preview */}
+            {/* Left: きずなっぴ Preview */}
             <div className="relative">
               <motion.div
                 animate={allApproved ? { scale: 1.05, rotate: [0, -1, 1, 0] } : {}}
@@ -293,7 +294,7 @@ export default function CooperationDemo() {
                 <Card className="p-6 bg-gradient-to-br from-green-50 to-blue-50 border-green-200">
                   <div className="text-center space-y-2">
                     <Shield className="w-12 h-12 text-green-600 mx-auto" />
-                    <h4 className="font-bold text-green-900">NFT発行完了！</h4>
+                    <h4 className="font-bold text-green-900">きずなっぴが生まれたよ！</h4>
                     <p className="text-sm text-green-700">
                       この協力の記録は、永久にブロックチェーンに保存されます。
                     </p>
