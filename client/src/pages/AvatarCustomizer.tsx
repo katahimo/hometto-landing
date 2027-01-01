@@ -1,3 +1,6 @@
+import { getLoginUrl } from "@/const";
+import HomettoKun from "@/components/HomettoKun";
+import { formatKunCount } from "@/lib/homettoKun";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,6 +9,7 @@ import { ArrowLeft, Check, Crown, Glasses, Loader2, Palette, Shirt, Smile, Spark
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
+import { AVATAR_ITEM_COSTS } from "@shared/schemas";
 
 // Assets
 const ASSETS = {
@@ -17,10 +21,10 @@ const ASSETS = {
     { id: "purple", value: "bg-purple-400", label: "パープル" },
   ],
   accessories: [
-    { id: "none", icon: null, label: "なし", cost: 0 },
-    { id: "glasses", icon: Glasses, label: "めがね", cost: 10 },
-    { id: "crown", icon: Crown, label: "かんむり", cost: 50 },
-    { id: "star", icon: Star, label: "スター", cost: 30 },
+    { id: "none", icon: null, label: "なし", cost: AVATAR_ITEM_COSTS.none },
+    { id: "glasses", icon: Glasses, label: "めがね", cost: AVATAR_ITEM_COSTS.glasses },
+    { id: "crown", icon: Crown, label: "かんむり", cost: AVATAR_ITEM_COSTS.crown },
+    { id: "star", icon: Star, label: "スター", cost: AVATAR_ITEM_COSTS.star },
   ],
   expressions: [
     { id: "smile", label: "にっこり" },
@@ -91,7 +95,7 @@ export default function AvatarCustomizer() {
       <div className="min-h-screen bg-indigo-50 flex items-center justify-center">
         <Card className="p-8 text-center">
           <h2 className="text-2xl font-bold mb-4">ログインが必要です</h2>
-          <Button onClick={() => window.location.href = "/api/auth/login"}>
+          <Button onClick={() => window.location.href = getLoginUrl()}>
             ログイン
           </Button>
         </Card>
@@ -112,8 +116,8 @@ export default function AvatarCustomizer() {
             </Button>
           </Link>
           <div className="flex items-center gap-2 bg-yellow-100 px-4 py-2 rounded-full border-2 border-yellow-200">
-            <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-            <span className="font-heading font-bold text-yellow-700">{currentUser.tokenBalance || 0} トークン</span>
+            <HomettoKun size={28} />
+            <span className="font-heading font-bold text-yellow-700">ほめっとくん {formatKunCount(currentUser.tokenBalance)}</span>
           </div>
         </div>
       </header>
@@ -124,7 +128,7 @@ export default function AvatarCustomizer() {
             アバターきせかえ
           </h1>
           <p className="text-slate-500">
-            あつめたトークンで、自分だけのアバターをつくろう！
+            あつめたほめっとくんで、自分だけのアバターをつくろう！
           </p>
         </div>
 
@@ -273,7 +277,7 @@ export default function AvatarCustomizer() {
             {/* Info */}
             <Card className="p-4 bg-blue-50 border-blue-200">
               <p className="text-sm text-blue-800">
-                💡 <strong>ヒント:</strong> ほめトークンを送ったり、もらったりすると、トークンが増えるよ！
+                💡 <strong>ヒント:</strong> ほめっとくんを送ったり、もらったりすると、ほめっとくんがふえるよ！
               </p>
             </Card>
           </div>

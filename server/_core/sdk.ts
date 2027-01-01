@@ -156,6 +156,10 @@ class SDKServer {
 
   private getSessionSecret() {
     const secret = ENV.cookieSecret;
+    // 空や短い鍵だと誰でもセッションを偽造できるため、署名・検証の前に止める
+    if (secret.length < 32) {
+      throw new Error("JWT_SECRET must be set to at least 32 characters");
+    }
     return new TextEncoder().encode(secret);
   }
 

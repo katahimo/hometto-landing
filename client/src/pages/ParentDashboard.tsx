@@ -1,3 +1,5 @@
+import { getLoginUrl } from "@/const";
+import { formatKunCount } from "@/lib/homettoKun";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,13 +26,16 @@ export default function ParentDashboard() {
   const growthData = useMemo(() => {
     if (!receivedPraises) return [];
     
-    const monthlyData: Record<string, number> = {};
-    receivedPraises.forEach(praise => {
-      const month = new Date(praise.createdAt).toLocaleDateString('ja-JP', { month: 'long' });
-      monthlyData[month] = (monthlyData[month] || 0) + 1;
-    });
-    
-    return Object.entries(monthlyData).map(([month, score]) => ({ month, score }));
+    // 年月をキーに数え、古い月から順に並べる（API は新しい順で返す）
+    const monthly = new Map<string, { month: string; score: number }>();
+    for (const praise of receivedPraises) {
+      const date = new Date(praise.createdAt);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const entry = monthly.get(key) ?? { month: `${date.getMonth() + 1}月`, score: 0 };
+      entry.score += 1;
+      monthly.set(key, entry);
+    }
+    return Array.from(monthly.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v);
   }, [receivedPraises]);
 
   // Recent praises (last 5)
@@ -52,7 +57,7 @@ export default function ParentDashboard() {
       <div className="min-h-screen bg-amber-50/50 flex items-center justify-center">
         <Card className="p-8 text-center">
           <h2 className="text-2xl font-bold mb-4">ログインが必要です</h2>
-          <Button onClick={() => window.location.href = "/api/auth/login"}>
+          <Button onClick={() => window.location.href = getLoginUrl()}>
             ログイン
           </Button>
         </Card>
@@ -152,8 +157,8 @@ export default function ParentDashboard() {
               </div>
               <div className="bg-white/10 rounded-xl p-3 backdrop-blur-sm">
                 <Trophy className="w-5 h-5 mx-auto mb-1 text-orange-300" />
-                <p className="text-xs text-blue-100">トークン</p>
-                <p className="text-lg font-bold">{currentUser.tokenBalance || 0}</p>
+                <p className="text-xs text-blue-100">ほめっとくん</p>
+                <p className="text-lg font-bold">{formatKunCount(currentUser.tokenBalance)}</p>
               </div>
             </div>
           </CardContent>
@@ -197,7 +202,7 @@ export default function ParentDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-800">
               <MessageCircle className="h-5 w-5 text-primary" />
-              最近もらったほめトークン
+              最近もらったほめっとくん
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -216,7 +221,7 @@ export default function ParentDashboard() {
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-bold text-sm">{praise.message || "ほめトークン"}</p>
+                      <p className="font-bold text-sm">{praise.message || "ほめっとくん"}</p>
                       <p className="text-xs text-slate-400">
                         {new Date(praise.createdAt).toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </p>
@@ -226,18 +231,18 @@ export default function ParentDashboard() {
                 );
               })
             ) : (
-              <p className="text-center text-muted-foreground py-8">まだほめトークンをもらっていません</p>
+              <p className="text-center text-muted-foreground py-8">まだほめっとくんをもらっていません</p>
             )}
           </CardContent>
         </Card>
 
-        {/* Cooperation NFTs */}
+        {/* Cooperation (きずなっぴ) */}
         {cooperations && cooperations.length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-slate-800">
                 <Trophy className="h-5 w-5 text-primary" />
-                協力NFT
+                きずなっぴ
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">

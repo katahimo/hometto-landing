@@ -1,3 +1,5 @@
+import { stampLabel } from "@/lib/stamps";
+import { formatKunCount } from "@/lib/homettoKun";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +49,7 @@ export default function BlockchainExplorer() {
             ブロックチェーン記録
           </h1>
           <p className="text-slate-600">
-            ほめトークンと協力NFTがSymbolテストネットに記録された履歴を確認できます
+            ほめっとくんときずなっぴがSymbolテストネットに記録された履歴を確認できます
           </p>
           {IS_DEMO_MODE && (
             <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
@@ -75,7 +77,7 @@ export default function BlockchainExplorer() {
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">ほめトークン記録</p>
+                  <p className="text-sm text-muted-foreground">ほめっとくん記録</p>
                   <p className="text-2xl font-bold">{praisesWithTx.length}</p>
                 </div>
               </div>
@@ -89,7 +91,7 @@ export default function BlockchainExplorer() {
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">協力NFT記録</p>
+                  <p className="text-sm text-muted-foreground">きずなっぴ記録</p>
                   <p className="text-2xl font-bold">{cooperationsWithTx.length}</p>
                 </div>
               </div>
@@ -115,10 +117,10 @@ export default function BlockchainExplorer() {
         <Tabs defaultValue="praises" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="praises">
-              ほめトークン ({praisesWithTx.length})
+              ほめっとくん ({praisesWithTx.length})
             </TabsTrigger>
             <TabsTrigger value="cooperations">
-              協力NFT ({cooperationsWithTx.length})
+              きずなっぴ ({cooperationsWithTx.length})
             </TabsTrigger>
           </TabsList>
 
@@ -133,7 +135,7 @@ export default function BlockchainExplorer() {
             ) : praisesWithTx.length === 0 ? (
               <Card>
                 <CardContent className="p-6 text-center text-muted-foreground">
-                  ブロックチェーンに記録されたほめトークンはまだありません
+                  ブロックチェーンに記録されたほめっとくんはまだありません
                 </CardContent>
               </Card>
             ) : (
@@ -143,14 +145,14 @@ export default function BlockchainExplorer() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <CardTitle className="text-lg">
-                          {praise.stampType}
+                          {stampLabel(praise.stampType)}
                         </CardTitle>
                         <CardDescription>
                           {praise.message || "メッセージなし"}
                         </CardDescription>
                       </div>
                       <Badge variant="outline" className="ml-2">
-                        {praise.tokenAmount} トークン
+                        {formatKunCount(praise.tokenAmount)}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -209,7 +211,7 @@ export default function BlockchainExplorer() {
             ) : cooperationsWithTx.length === 0 ? (
               <Card>
                 <CardContent className="p-6 text-center text-muted-foreground">
-                  ブロックチェーンに記録された協力NFTはまだありません
+                  ブロックチェーンに記録されたきずなっぴはまだありません
                 </CardContent>
               </Card>
             ) : (

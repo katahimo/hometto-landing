@@ -36,16 +36,16 @@ const resources = {
       // Role Selection
       "role.title": "あなたの役割を選んでください",
       "role.student": "生徒",
-      "role.student.desc": "友達をほめたり、協力NFTを作成します",
+      "role.student.desc": "友達をほめたり、きずなっぴをつくります",
       "role.teacher": "先生",
       "role.teacher.desc": "クラスの成長を見守り、データを確認します",
       "role.admin": "管理者",
       "role.admin.desc": "学校全体の統計とクラス管理を行います",
       
       // Demo Page
-      "demo.title": "ほめトークンを送ろう",
+      "demo.title": "ほめっとくんを送ろう",
       "demo.subtitle": "友達の良いところを見つけて、スタンプを送ろう！",
-      "demo.myTokens": "あなたのトークン",
+      "demo.myTokens": "あなたのほめっとくん",
       "demo.selectFriend": "友達を選ぶ",
       "demo.selectStamp": "スタンプを選ぶ",
       "demo.stamp.help": "てつだい",
@@ -53,7 +53,7 @@ const resources = {
       "demo.stamp.kind": "やさしさ",
       "demo.stamp.effort": "がんばり",
       "demo.send": "送る！",
-      "demo.history": "最近のほめトークン",
+      "demo.history": "最近のほめっとくん",
       
       // Blockchain Info
       "blockchain.title": "ブロックチェーン記録",
@@ -107,16 +107,16 @@ const resources = {
       // Role Selection
       "role.title": "Select Your Role",
       "role.student": "Student",
-      "role.student.desc": "Praise friends and create cooperation NFTs",
+      "role.student.desc": "Praise friends and create Kizunappi",
       "role.teacher": "Teacher",
       "role.teacher.desc": "Monitor class growth and view data",
       "role.admin": "Administrator",
       "role.admin.desc": "Manage school-wide statistics and classes",
       
       // Demo Page
-      "demo.title": "Send Praise Tokens",
+      "demo.title": "Send Hometto-kun",
       "demo.subtitle": "Find something good about your friends and send them a stamp!",
-      "demo.myTokens": "Your Tokens",
+      "demo.myTokens": "Your Hometto-kun",
       "demo.selectFriend": "Select a Friend",
       "demo.selectStamp": "Select a Stamp",
       "demo.stamp.help": "Helpful",
@@ -124,7 +124,7 @@ const resources = {
       "demo.stamp.kind": "Kind",
       "demo.stamp.effort": "Hardworking",
       "demo.send": "Send!",
-      "demo.history": "Recent Praise Tokens",
+      "demo.history": "Recent Hometto-kun",
       
       // Blockchain Info
       "blockchain.title": "Blockchain Records",

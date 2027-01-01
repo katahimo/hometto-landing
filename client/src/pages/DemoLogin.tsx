@@ -1,3 +1,4 @@
+import { avatarBgClass } from "@/lib/avatarColor";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,14 +23,14 @@ const DEMO_USERS: DemoUser[] = [
     displayName: "太郎",
     role: "student",
     avatarColor: "blue",
-    description: "活発な学生。ほめトークンをたくさん送ります",
+    description: "活発な学生。ほめっとくんをたくさん送ります",
   },
   {
     openId: "demo-user-2",
     displayName: "花子",
     role: "student",
     avatarColor: "pink",
-    description: "協力的な学生。協力NFTに参加します",
+    description: "協力的な学生。きずなっぴに参加します",
   },
   {
     openId: "demo-user-3",
@@ -126,18 +127,6 @@ export default function DemoLogin() {
     }
   };
 
-  const getAvatarBgColor = (color: string) => {
-    const colorMap: Record<string, string> = {
-      blue: "bg-blue-200",
-      pink: "bg-pink-200",
-      green: "bg-green-200",
-      purple: "bg-purple-200",
-      orange: "bg-orange-200",
-      red: "bg-red-200",
-    };
-    return colorMap[color] || "bg-gray-200";
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
@@ -170,9 +159,7 @@ export default function DemoLogin() {
               <CardHeader className="text-center pb-3">
                 {/* Avatar */}
                 <div
-                  className={`w-20 h-20 mx-auto mb-4 rounded-full ${getAvatarBgColor(
-                    user.avatarColor
-                  )} flex items-center justify-center`}
+                  className={`w-20 h-20 mx-auto mb-4 rounded-full ${avatarBgClass(user.avatarColor)} flex items-center justify-center`}
                 >
                   <span className="text-3xl font-bold text-white">
                     {user.displayName.charAt(0)}
@@ -217,7 +204,7 @@ export default function DemoLogin() {
           <CardContent className="text-sm text-blue-800 space-y-2">
             <p>
               • <strong>生徒（5名）</strong>：太郎、花子、次郎、美咲、健太
-              - ほめトークンを送受信したり、協力NFTに参加したりできます
+              - ほめっとくんを送受信したり、きずなっぴに参加したりできます
             </p>
             <p>
               • <strong>先生（1名）</strong>：山田先生

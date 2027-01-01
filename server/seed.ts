@@ -112,7 +112,7 @@ async function seedDatabase() {
       console.log(`✓ Created user: ${userData.displayName}`);
     }
 
-    // サンプル協力NFTを作成
+    // サンプルきずなっぴを作成
     const cooperationResult = await db.insert(cooperations).values({
       title: "クラス掃除プロジェクト",
       description: "教室の大掃除を協力して完成させよう！",

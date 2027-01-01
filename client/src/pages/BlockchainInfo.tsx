@@ -7,30 +7,35 @@ import { Link } from "wouter";
 
 export default function BlockchainInfo() {
   const { data: allPraises, isLoading: praisesLoading } = trpc.praise.getAll.useQuery({ limit: 100 });
-  const { data: allCooperations, isLoading: coopsLoading } = trpc.cooperation.getUserCooperations.useQuery({ limit: 100 });
+  const { data: allCooperations, isLoading: coopsLoading } = trpc.cooperation.getAll.useQuery();
+  const { data: allUsers, isLoading: usersLoading } = trpc.user.getAllUsers.useQuery();
 
-  const isLoading = praisesLoading || coopsLoading;
+  const isLoading = praisesLoading || coopsLoading || usersLoading;
+  const nameOf = (id: number) => {
+    const user = allUsers?.find(u => u.id === id);
+    return user?.displayName || user?.name || `User${id}`;
+  };
 
-  // Simulate blockchain transactions
+  // 記録済みのハッシュを表示する（未記録は「記録待ち」）
   const transactions = [
     ...(allPraises || []).map(praise => ({
       id: `praise-${praise.id}`,
-      type: "ほめトークン" as const,
+      type: "ほめっとくん" as const,
       timestamp: new Date(praise.createdAt),
-      status: "confirmed" as const,
-      hash: `0x${Math.random().toString(16).substring(2, 66)}`,
-      from: `User${praise.fromUserId}`,
-      to: `User${praise.toUserId}`,
+      status: praise.blockchainTxHash ? ("confirmed" as const) : ("pending" as const),
+      hash: praise.blockchainTxHash ?? "",
+      from: nameOf(praise.fromUserId),
+      to: nameOf(praise.toUserId),
       amount: praise.tokenAmount,
     })),
     ...(allCooperations || []).map(coop => ({
-      id: `coop-${coop.cooperation.id}`,
-      type: "協力NFT" as const,
-      timestamp: new Date(coop.cooperation.createdAt),
-      status: coop.cooperation.currentApprovals >= coop.cooperation.requiredApprovals ? ("confirmed" as const) : ("pending" as const),
-      hash: `0x${Math.random().toString(16).substring(2, 66)}`,
-      from: "Multiple",
-      to: "NFT Minted",
+      id: `coop-${coop.id}`,
+      type: "きずなっぴ" as const,
+      timestamp: new Date(coop.createdAt),
+      status: coop.blockchainTxHash ? ("confirmed" as const) : ("pending" as const),
+      hash: coop.blockchainTxHash ?? "",
+      from: coop.title,
+      to: `${coop.currentApprovals}/${coop.requiredApprovals}人が承認`,
       amount: 0,
     })),
   ].sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
@@ -175,9 +180,9 @@ export default function BlockchainInfo() {
                   >
                     <div className="flex items-center gap-4 flex-1">
                       <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        tx.type === "ほめトークン" ? "bg-pink-100" : "bg-blue-100"
+                        tx.type === "ほめっとくん" ? "bg-pink-100" : "bg-blue-100"
                       }`}>
-                        {tx.type === "ほめトークン" ? (
+                        {tx.type === "ほめっとくん" ? (
                           <LinkIcon className="h-5 w-5 text-pink-500" />
                         ) : (
                           <Shield className="h-5 w-5 text-blue-500" />
@@ -192,10 +197,10 @@ export default function BlockchainInfo() {
                         </div>
                         <p className="text-sm text-slate-500">
                           {tx.from} → {tx.to}
-                          {tx.amount > 0 && ` (${tx.amount} トークン)`}
+                          {tx.amount > 0 && ` (${tx.amount}こ)`}
                         </p>
                         <p className="text-xs text-slate-400 font-mono mt-1">
-                          {tx.hash.substring(0, 20)}...{tx.hash.substring(tx.hash.length - 10)}
+                          {tx.hash ? `${tx.hash.substring(0, 20)}...${tx.hash.substring(tx.hash.length - 10)}` : "記録待ち"}
                         </p>
                       </div>
                       <div className="text-right hidden md:block">
@@ -242,9 +247,9 @@ export default function BlockchainInfo() {
                 <span className="text-xs font-bold text-primary">2</span>
               </div>
               <div>
-                <p className="font-bold">NFT発行機能の実装</p>
+                <p className="font-bold">きずなっぴ発行機能の実装</p>
                 <p className="text-sm text-slate-600">
-                  協力NFTを実際のNFTとして発行し、ウォレットで管理できるようにします
+                  きずなっぴをブロックチェーン上の記念データ（NFT）として発行し、ウォレットで管理できるようにします
                 </p>
               </div>
             </div>

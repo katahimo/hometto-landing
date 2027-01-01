@@ -1,3 +1,4 @@
+import { stampShortLabel } from "@/lib/stamps";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,10 +14,10 @@ export default function AdminDashboard() {
   const { data: allUsers, isLoading: usersLoading } = trpc.user.getAllUsers.useQuery();
   
   // Fetch all praises
-  const { data: allPraises, isLoading: praisesLoading } = trpc.praise.getReceived.useQuery({ limit: 1000 });
+  const { data: allPraises, isLoading: praisesLoading } = trpc.praise.getAll.useQuery({ limit: 1000 });
   
   // Fetch all cooperations
-  const { data: allCooperations, isLoading: coopsLoading } = trpc.cooperation.getUserCooperations.useQuery({ limit: 1000 });
+  const { data: allCooperations, isLoading: coopsLoading } = trpc.cooperation.getAll.useQuery();
 
   // Calculate statistics
   const stats = useMemo(() => {
@@ -34,9 +35,7 @@ export default function AdminDashboard() {
     });
 
     const praiseTypeData = Object.entries(praiseTypes).map(([type, count]) => ({
-      name: type === "help" ? "てつだい" :
-            type === "idea" ? "アイデア" :
-            type === "kind" ? "やさしさ" : "がんばり",
+      name: stampShortLabel(type),
       value: count,
     }));
 
@@ -131,7 +130,7 @@ export default function AdminDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-pink-100 text-sm font-bold mb-1">総ほめトークン数</p>
+                  <p className="text-pink-100 text-sm font-bold mb-1">総ほめっとくん数</p>
                   <p className="text-4xl font-bold">{stats.totalPraises}</p>
                 </div>
                 <Heart className="w-12 h-12 text-pink-200" />
@@ -143,7 +142,7 @@ export default function AdminDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-green-100 text-sm font-bold mb-1">総トークン保有数</p>
+                  <p className="text-green-100 text-sm font-bold mb-1">みんなのほめっとくん数</p>
                   <p className="text-4xl font-bold">{stats.totalTokens}</p>
                 </div>
                 <Trophy className="w-12 h-12 text-green-200" />
@@ -155,7 +154,7 @@ export default function AdminDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-yellow-100 text-sm font-bold mb-1">平均トークン数</p>
+                  <p className="text-yellow-100 text-sm font-bold mb-1">平均ほめっとくん数</p>
                   <p className="text-4xl font-bold">{stats.avgTokensPerUser}</p>
                 </div>
                 <TrendingUp className="w-12 h-12 text-yellow-200" />
@@ -170,7 +169,7 @@ export default function AdminDashboard() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
-                ほめトークンの種類別分布
+                ほめっとくんの種類別分布
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -182,7 +181,7 @@ export default function AdminDashboard() {
                     cy="50%"
                     labelLine={false}
                     label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                    outerRadius={100}
+                    outerRadius="65%"
                     fill="#8884d8"
                     dataKey="value"
                   >
@@ -201,17 +200,17 @@ export default function AdminDashboard() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BarChart3 className="h-5 w-5 text-primary" />
-                トークン保有ランキング（Top 10）
+                ほめっとくんランキング（Top 10）
               </CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={stats.topUsers} layout="horizontal">
+                <BarChart data={stats.topUsers} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis type="number" />
                   <YAxis dataKey="name" type="category" width={100} />
                   <Tooltip />
-                  <Bar dataKey="tokens" fill="#4D96FF" />
+                  <Bar dataKey="tokens" name="ほめっとくん" fill="#4D96FF" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -227,13 +226,13 @@ export default function AdminDashboard() {
             </p>
             <ul className="space-y-2 list-disc list-inside">
               <li>
-                <strong>活発な交流:</strong> 1人あたり平均{stats.avgTokensPerUser}トークンを保有しており、クラス内での相互承認が活発に行われています。
+                <strong>活発な交流:</strong> 1人あたり平均{stats.avgTokensPerUser}このほめっとくんを持っており、クラス内での相互承認が活発に行われています。
               </li>
               <li>
-                <strong>多様な評価:</strong> {stats.praiseTypeData.length}種類のほめトークンがバランスよく使われており、多様な良い行動が評価されています。
+                <strong>多様な評価:</strong> {stats.praiseTypeData.length}種類のほめっとくんがバランスよく使われており、多様な良い行動が評価されています。
               </li>
               <li>
-                <strong>継続的な成長:</strong> 総ほめトークン数{stats.totalPraises}件は、子どもたちが日々成長し続けている証です。
+                <strong>継続的な成長:</strong> 総ほめっとくん{stats.totalPraises}件は、子どもたちが日々成長し続けている証です。
               </li>
             </ul>
           </CardContent>
